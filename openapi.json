@@ -67,6 +67,158 @@
         "title": "Ancestor",
         "type": "object"
       },
+      "Calculation": {
+        "description": "Without a calculable rate there are no lines, and ``raw`` explains why.",
+        "properties": {
+          "calculable": {
+            "title": "Calculable",
+            "type": "boolean"
+          },
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "edition": {
+            "title": "Edition",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/CalculationLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "edition",
+          "disclaimer",
+          "calculable",
+          "raw",
+          "lines",
+          "warnings"
+        ],
+        "title": "Calculation",
+        "type": "object"
+      },
+      "CalculationIn": {
+        "description": "Amounts and percentages are decimal text, with a point.",
+        "properties": {
+          "cif": {
+            "title": "Cif",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "igv_rate": {
+            "default": "0",
+            "title": "Igv Rate",
+            "type": "string"
+          },
+          "kdv_rate": {
+            "title": "Kdv Rate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "group",
+          "cif",
+          "kdv_rate"
+        ],
+        "title": "CalculationIn",
+        "type": "object"
+      },
+      "CalculationLine": {
+        "description": "``excluded`` lines have no amount: they are not part of any total.",
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "key": {
+            "enum": [
+              "cif",
+              "gv",
+              "igv",
+              "kdv_base",
+              "kdv",
+              "total_tax",
+              "total_cost",
+              "emy",
+              "stamp_duty"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "source": {
+            "enum": [
+              "data",
+              "selection",
+              "input",
+              "computed",
+              "excluded"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "rate",
+          "amount",
+          "source"
+        ],
+        "title": "CalculationLine",
+        "type": "object"
+      },
       "Child": {
         "description": "A ``grouping`` row nests the rows under it; a ``node`` row nests nothing.",
         "properties": {
@@ -544,6 +696,65 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/calculate/": {
+      "post": {
+        "operationId": "calculate_taxes",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalculationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Calculation"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Calculate Taxes"
+      }
+    },
     "/api/v1/meta/": {
       "get": {
         "operationId": "get_meta",

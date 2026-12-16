@@ -10,11 +10,19 @@ from ninja import Router
 
 from config.errors import ApiError
 
+from .calculator import calculate
+from .calculator import offered_rate
+from .calculator import parse_cif
+from .calculator import parse_igv_rate
+from .calculator import parse_kdv_rate
+from .calculator import reject
 from .models import Edition
 from .models import Level
 from .queries import ancestors_of
 from .queries import children_of
 from .queries import rates_of
+from .schemas import Calculation
+from .schemas import CalculationIn
 from .schemas import ErrorOut
 from .schemas import Meta
 from .schemas import NodeDetail
@@ -184,3 +192,39 @@ def get_meta(request: HttpRequest, response: HttpResponse):
     digest = hashlib.sha256(repr(body).encode()).hexdigest()[:12]
     cached = _not_modified(request, response, edition, variant=f"-{digest}")
     return cached or body
+
+
+@router.post(
+    "calculate/",
+    response={
+        HTTPStatus.OK: Calculation,
+        HTTPStatus.NOT_FOUND: ErrorOut,
+        HTTPStatus.UNPROCESSABLE_ENTITY: ErrorOut,
+        HTTPStatus.SERVICE_UNAVAILABLE: ErrorOut,
+    },
+    operation_id="calculate_taxes",
+)
+def calculate_taxes(request: HttpRequest, payload: CalculationIn):
+    edition = _current_edition()
+    cif = parse_cif(payload.cif)
+    kdv_rate = parse_kdv_rate(payload.kdv_rate)
+    igv_rate = parse_igv_rate(payload.igv_rate)
+    code = payload.code
+    node = edition.nodes.filter(code=code).first() if code.isdigit() else None
+    if node is None:
+        raise ApiError(HTTPStatus.NOT_FOUND, "node_not_found", "Kod bulunamadı.")
+    if node.level != Level.GTIP:
+        message = "Hesap yalnızca GTİP düzeyinde yapılır."
+        reject("code", message)
+    rate = offered_rate(node, payload.group)
+    lines, warnings = (
+        calculate(rate, cif, kdv_rate, igv_rate) if rate.calculable else ([], [])
+    )
+    return {
+        "edition": edition.year,
+        "disclaimer": settings.DISCLAIMER,
+        "calculable": rate.calculable,
+        "raw": None if rate.calculable else rate.raw,
+        "lines": lines,
+        "warnings": warnings,
+    }

@@ -95,6 +95,47 @@ class NodeDetail(Schema):
     rates: list[Rate] | None = None
 
 
+class CalculationIn(Schema):
+    """Amounts and percentages are decimal text, with a point."""
+
+    code: str
+    group: str
+    cif: str
+    kdv_rate: str
+    igv_rate: str = "0"
+
+
+class CalculationLine(Schema):
+    """``excluded`` lines have no amount: they are not part of any total."""
+
+    key: Literal[
+        "cif",
+        "gv",
+        "igv",
+        "kdv_base",
+        "kdv",
+        "total_tax",
+        "total_cost",
+        "emy",
+        "stamp_duty",
+    ]
+    label: str
+    rate: str | None
+    amount: str | None
+    source: Literal["data", "selection", "input", "computed", "excluded"]
+
+
+class Calculation(Schema):
+    """Without a calculable rate there are no lines, and ``raw`` explains why."""
+
+    edition: int
+    disclaimer: str
+    calculable: bool
+    raw: str | None
+    lines: list[CalculationLine]
+    warnings: list[str]
+
+
 class Meta(Schema):
     edition: int
     disclaimer: str
