@@ -96,6 +96,22 @@ def test_turkish_letters_are_optional(client, published, query):
     assert codes(search(client, query)) == ["09", "0902", "090210000000"]
 
 
+@pytest.mark.parametrize("query", ["diger", "diğer", "DİĞER", "Diğer"])
+def test_diger_finds_digerleri(client, published, query):
+    expected = codes(search(client, "diğerleri"))
+
+    assert expected
+    assert codes(search(client, query)) == expected
+
+
+@pytest.mark.parametrize("query", ["atlar diger", "atlar diğer"])
+def test_diger_narrows_with_other_words(client, published, query):
+    expected = codes(search(client, "atlar diğerleri"))
+
+    assert expected
+    assert codes(search(client, query)) == expected
+
+
 def test_own_name_matches_come_first_and_ties_go_by_code(client, published):
     body = search(client, "eşek")
 

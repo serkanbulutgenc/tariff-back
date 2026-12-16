@@ -18,6 +18,7 @@ from elasticsearch.helpers import bulk
 from apps.tariff.models import Level
 
 from .client import get_client
+from .stopwords import TURKISH_STOPWORDS
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -39,8 +40,22 @@ INDEX_SETTINGS = {
     "analysis": {
         "filter": {
             "turkish_lowercase": {"type": "lowercase", "language": "turkish"},
+            "turkish_stop": {"type": "stop", "stopwords": TURKISH_STOPWORDS},
+            "turkish_stemmer": {"type": "stemmer", "language": "turkish"},
         },
         "analyzer": {
+            # The built-in "turkish" analyzer, but it keeps "diğer" and folds
+            # after stemming, so "diger" finds "Diğerleri" too.
+            "turkish_stemmed": {
+                "tokenizer": "standard",
+                "filter": [
+                    "apostrophe",
+                    "turkish_lowercase",
+                    "turkish_stop",
+                    "turkish_stemmer",
+                    "asciifolding",
+                ],
+            },
             # No stemming; "cay" finds "çay", and "I", "İ", "ı" and "i" are one.
             "turkish_folded": {
                 "tokenizer": "standard",
@@ -54,7 +69,7 @@ INDEX_SETTINGS = {
 def _text() -> dict:
     return {
         "type": "text",
-        "analyzer": "turkish",
+        "analyzer": "turkish_stemmed",
         "fields": {"folded": {"type": "text", "analyzer": "turkish_folded"}},
     }
 
