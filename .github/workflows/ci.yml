@@ -3,11 +3,9 @@ name: CI
 on:
   pull_request:
     branches: ['main']
-    paths-ignore: ['docs/**']
 
   push:
-    branches: ['main']
-    paths-ignore: ['docs/**']
+    branches: ['dev']
 
 concurrency:
   group: ${{ github.head_ref || github.run_id }}
@@ -28,69 +26,66 @@ jobs:
       - name: Run pre-commit
         uses: pre-commit/action@v3.0.1
 
-  # With no caching at all the entire ci process takes 3m to complete!
   pytest:
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: ci
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      elasticsearch:
+        image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
+        env:
+          discovery.type: single-node
+          xpack.security.enabled: 'false'
+          ES_JAVA_OPTS: -Xms512m -Xmx512m
+        ports:
+          - 9200:9200
+        options: >-
+          --health-cmd "curl -fs 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s'"
+          --health-interval 10s
+          --health-timeout 10s
+          --health-retries 30
+
+    env:
+      DATABASE_URL: postgres://ci:ci@localhost:5432/ci
+      ELASTICSEARCH_URL: http://localhost:9200
 
     steps:
       - name: Checkout Code Repository
         uses: actions/checkout@v6
 
-      # When keep_local_envs_in_vcs is off, .envs/.local/* are not in the repo.
-      # Create minimal dummy files so Docker Compose / Django / Postgres work in CI.
-      - name: Ensure local env files exist for Docker Compose
-        run: |
-          mkdir -p .envs/.local
-          if [ ! -f .envs/.local/.django ]; then
-            cat <<'EOF' > .envs/.local/.django
-          USE_DOCKER=yes
-          IPYTHONDIR=/app/.ipython
-          REDIS_URL=redis://redis:6379/0
-          CELERY_FLOWER_USER=debug
-          CELERY_FLOWER_PASSWORD=debug
-          EOF
-          fi
-          if [ ! -f .envs/.local/.postgres ]; then
-            cat <<'EOF' > .envs/.local/.postgres
-          POSTGRES_HOST=postgres
-          POSTGRES_PORT=5432
-          POSTGRES_DB=ci
-          POSTGRES_USER=debug
-          POSTGRES_PASSWORD=debug
-          EOF
-          fi
+      # psycopg[c] is compiled against libpq
+      - name: Install system packages
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev
 
-      - name: Build and cache local backend
-        uses: docker/bake-action@v6
-        with:
-          push: false
-          load: true
-          files: docker-compose.local.yml
-          targets: django
-          set: |
-            django.cache-from=type=gha,scope=django-cached-tests
-            django.cache-to=type=gha,scope=django-cached-tests,mode=max
-            postgres.cache-from=type=gha,scope=postgres-cached-tests
-            postgres.cache-to=type=gha,scope=postgres-cached-tests,mode=max
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
 
-      - name: Build and cache docs
-        uses: docker/bake-action@v6
-        with:
-          push: false
-          load: true
-          files: docker-compose.docs.yml
-          set: |
-            docs.cache-from=type=gha,scope=cached-docs
-            docs.cache-to=type=gha,scope=cached-docs,mode=max
+      - name: Install dependencies
+        run: uv sync --locked
 
       - name: Check DB Migrations
-        run: docker compose -f docker-compose.local.yml run --rm django python manage.py makemigrations --check
-
-      - name: Run DB Migrations
-        run: docker compose -f docker-compose.local.yml run --rm django python manage.py migrate
+        run: uv run python manage.py makemigrations --check --settings=config.settings.test
 
       - name: Run Django Tests
-        run: docker compose -f docker-compose.local.yml run django pytest
+        run: uv run pytest
 
-      - name: Tear down the Stack
-        run: docker compose -f docker-compose.local.yml down
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code Repository
+        uses: actions/checkout@v6
+
+      - name: Build production image
+        run: docker build -f compose/production/django/Dockerfile .

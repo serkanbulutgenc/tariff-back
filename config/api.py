@@ -1,9 +1,17 @@
 from django.contrib.admin.views.decorators import staff_member_required
 from ninja import NinjaAPI
-from ninja.security import SessionAuth
+from ninja import Swagger
 
-api = NinjaAPI(
-    urls_namespace="api",
-    auth=SessionAuth(),
-    docs_decorator=staff_member_required,
-)
+
+class StaffSwagger(Swagger):
+    """Interactive docs for staff only.
+
+    NinjaAPI's ``docs_decorator`` would also guard the OpenAPI JSON, which is public.
+    """
+
+    def render_page(self, request, api, **kwargs):
+        view = staff_member_required(super().render_page)
+        return view(request, api, **kwargs)
+
+
+api = NinjaAPI(urls_namespace="api", docs=StaffSwagger())

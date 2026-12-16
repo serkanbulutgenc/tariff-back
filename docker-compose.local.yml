@@ -1,19 +1,20 @@
 volumes:
   tariff_code_local_postgres_data: {}
   tariff_code_local_postgres_data_backups: {}
-  tariff_code_local_redis_data: {}
+  tariff_code_local_elasticsearch_data: {}
 
 services:
-  django: &django
+  django:
     build:
       context: .
       dockerfile: ./compose/local/django/Dockerfile
     image: tariff_code_local_django
     container_name: tariff_code_local_django
     depends_on:
-      - postgres
-      - redis
-      - mailtrap-local
+      postgres:
+        condition: service_started
+      elasticsearch:
+        condition: service_healthy
     volumes:
       - .:/app:z
     env_file:
@@ -38,46 +39,17 @@ services:
       - path: ./.envs/.local/.postgres
         required: false
 
-  mailtrap-local:
-    image: docker.io/mailtrap/mailtrap-local:latest
-    container_name: tariff_code_local_mailtrap
-    ports:
-      - "3550:3550"
-    tmpfs:
-      - /var/lib/mailtrap-local
-
-  redis:
-    image: docker.io/redis:7.2
-    container_name: tariff_code_local_redis
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
+    container_name: tariff_code_local_elasticsearch
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: 'false'
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
     volumes:
-      - tariff_code_local_redis_data:/data
-
-  celeryworker:
-    <<: *django
-    image: tariff_code_local_celeryworker
-    container_name: tariff_code_local_celeryworker
-    depends_on:
-      - redis
-      - postgres
-      - mailtrap-local
-    ports: []
-    command: /start-celeryworker
-
-  celerybeat:
-    <<: *django
-    image: tariff_code_local_celerybeat
-    container_name: tariff_code_local_celerybeat
-    depends_on:
-      - redis
-      - postgres
-      - mailtrap-local
-    ports: []
-    command: /start-celerybeat
-
-  flower:
-    <<: *django
-    image: tariff_code_local_flower
-    container_name: tariff_code_local_flower
-    ports:
-      - '5555:5555'
-    command: /start-flower
+      - tariff_code_local_elasticsearch_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -fs "http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s"']
+      interval: 10s
+      timeout: 10s
+      retries: 30
