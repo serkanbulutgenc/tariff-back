@@ -1,6 +1,9 @@
 from django.db import transaction
 from django.utils import timezone
 
+from apps.search.index import build_index
+from apps.search.index import switch_alias
+
 from .models import GENERAL_GROUP
 from .models import Edition
 from .models import Level
@@ -12,13 +15,19 @@ class PublishError(Exception):
 
 @transaction.atomic
 def publish_edition(year: int) -> Edition:
-    """Make the edition of ``year`` the only current one."""
+    """Make the edition of ``year`` the only current one, in the database and search.
+
+    Publishing an earlier edition again is the rollback.
+    """
     edition = Edition.objects.select_for_update().get(year=year)
     _require_rates(edition)
+    index = build_index(edition)
     Edition.objects.filter(is_current=True).update(is_current=False)
     edition.is_current = True
     edition.published_at = timezone.now()
     edition.save(update_fields=["is_current", "published_at"])
+    # Last, so that a failure rolls the database back.
+    switch_alias(index)
     return edition
 
 

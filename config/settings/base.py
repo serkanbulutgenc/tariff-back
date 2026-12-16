@@ -276,6 +276,8 @@ DISCLAIMER = (
 # Elasticsearch
 # ------------------------------------------------------------------------------
 ELASTICSEARCH_URL = env("ELASTICSEARCH_URL", default="http://elasticsearch:9200")
+# Index names and the "<prefix>-current" alias start with this.
+SEARCH_INDEX_PREFIX = "gtip"
 
 # Celery (dormant: no broker, worker or beat runs in the MVP)
 # ------------------------------------------------------------------------------

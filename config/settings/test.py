@@ -36,3 +36,5 @@ TEMPLATES[0]["OPTIONS"]["debug"] = True  # type: ignore[index]
 MEDIA_URL = "http://media.testserver/"
 # Your stuff...
 # ------------------------------------------------------------------------------
+# Apart from the indexes of a development stack on the same Elasticsearch.
+SEARCH_INDEX_PREFIX = "test-gtip"
