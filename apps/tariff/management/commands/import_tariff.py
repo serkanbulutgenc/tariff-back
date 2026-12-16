@@ -13,11 +13,22 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("file", type=Path)
         parser.add_argument("--edition", type=int, required=True)
+        parser.add_argument(
+            "--dry-run",
+            action="store_true",
+            help="Check the file and print the report; write nothing.",
+        )
 
-    def handle(self, *args, file: Path, edition: int, **options):
+    def handle(self, *args, file: Path, edition: int, dry_run: bool, **options):
         try:
-            count = import_tariff(file, edition)
+            count, report = import_tariff(file, edition, dry_run=dry_run)
         except TariffImportError as exc:
             msg = f"Import reddedildi, hiçbir şey yazılmadı:\n{exc}"
             raise CommandError(msg) from exc
-        self.stdout.write(f"{edition} Taslak Sürüm: {count} satır yüklendi.")
+        if report.warnings:
+            self.stdout.write(str(report))
+        if dry_run:
+            msg = f"Deneme: {count} satır geçerli, hiçbir şey yazılmadı."
+        else:
+            msg = f"{edition} Taslak Sürüm: {count} satır yüklendi."
+        self.stdout.write(msg)

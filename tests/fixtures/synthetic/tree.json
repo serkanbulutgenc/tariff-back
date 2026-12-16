@@ -245,11 +245,941 @@
       "children": [
         {
           "data": {
+            "code": "02",
+            "name": "Sentetik boş fasıl 02",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "03",
+            "name": "Sentetik boş fasıl 03",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "04",
+            "name": "Sentetik boş fasıl 04",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "05",
+            "name": "Sentetik boş fasıl 05",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "06",
+            "name": "Sentetik boş fasıl 06",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "07",
+            "name": "Sentetik boş fasıl 07",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "08",
+            "name": "Sentetik boş fasıl 08",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "11",
+            "name": "Sentetik boş fasıl 11",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "12",
+            "name": "Sentetik boş fasıl 12",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "13",
+            "name": "Sentetik boş fasıl 13",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "14",
+            "name": "Sentetik boş fasıl 14",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "15",
+            "name": "Sentetik boş fasıl 15",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "16",
+            "name": "Sentetik boş fasıl 16",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "17",
+            "name": "Sentetik boş fasıl 17",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "18",
+            "name": "Sentetik boş fasıl 18",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "19",
+            "name": "Sentetik boş fasıl 19",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "20",
+            "name": "Sentetik boş fasıl 20",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "21",
+            "name": "Sentetik boş fasıl 21",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "22",
+            "name": "Sentetik boş fasıl 22",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "23",
+            "name": "Sentetik boş fasıl 23",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "24",
+            "name": "Sentetik boş fasıl 24",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "25",
+            "name": "Sentetik boş fasıl 25",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "26",
+            "name": "Sentetik boş fasıl 26",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "27",
+            "name": "Sentetik boş fasıl 27",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "28",
+            "name": "Sentetik boş fasıl 28",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "29",
+            "name": "Sentetik boş fasıl 29",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "30",
+            "name": "Sentetik boş fasıl 30",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "31",
+            "name": "Sentetik boş fasıl 31",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "32",
+            "name": "Sentetik boş fasıl 32",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "33",
+            "name": "Sentetik boş fasıl 33",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "34",
+            "name": "Sentetik boş fasıl 34",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "35",
+            "name": "Sentetik boş fasıl 35",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "36",
+            "name": "Sentetik boş fasıl 36",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "37",
+            "name": "Sentetik boş fasıl 37",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "38",
+            "name": "Sentetik boş fasıl 38",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "39",
+            "name": "Sentetik boş fasıl 39",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "40",
+            "name": "Sentetik boş fasıl 40",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "41",
+            "name": "Sentetik boş fasıl 41",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "42",
+            "name": "Sentetik boş fasıl 42",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "43",
+            "name": "Sentetik boş fasıl 43",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "44",
+            "name": "Sentetik boş fasıl 44",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "45",
+            "name": "Sentetik boş fasıl 45",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "46",
+            "name": "Sentetik boş fasıl 46",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "47",
+            "name": "Sentetik boş fasıl 47",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "48",
+            "name": "Sentetik boş fasıl 48",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "49",
+            "name": "Sentetik boş fasıl 49",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "50",
+            "name": "Sentetik boş fasıl 50",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "51",
+            "name": "Sentetik boş fasıl 51",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "52",
+            "name": "Sentetik boş fasıl 52",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "53",
+            "name": "Sentetik boş fasıl 53",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "54",
+            "name": "Sentetik boş fasıl 54",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "55",
+            "name": "Sentetik boş fasıl 55",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "56",
+            "name": "Sentetik boş fasıl 56",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "57",
+            "name": "Sentetik boş fasıl 57",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "58",
+            "name": "Sentetik boş fasıl 58",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "59",
+            "name": "Sentetik boş fasıl 59",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "60",
+            "name": "Sentetik boş fasıl 60",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "61",
+            "name": "Sentetik boş fasıl 61",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "62",
+            "name": "Sentetik boş fasıl 62",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "63",
+            "name": "Sentetik boş fasıl 63",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "64",
+            "name": "Sentetik boş fasıl 64",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "65",
+            "name": "Sentetik boş fasıl 65",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "66",
+            "name": "Sentetik boş fasıl 66",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "67",
+            "name": "Sentetik boş fasıl 67",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "68",
+            "name": "Sentetik boş fasıl 68",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "69",
+            "name": "Sentetik boş fasıl 69",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "70",
+            "name": "Sentetik boş fasıl 70",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "71",
+            "name": "Sentetik boş fasıl 71",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "72",
+            "name": "Sentetik boş fasıl 72",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "73",
+            "name": "Sentetik boş fasıl 73",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "74",
+            "name": "Sentetik boş fasıl 74",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "75",
+            "name": "Sentetik boş fasıl 75",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "76",
+            "name": "Sentetik boş fasıl 76",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
             "code": "77",
             "name": "Armonize Sistemde ileride kullanılmak üzere saklı tutulmuştur",
             "node_type": "CHAPTER",
             "description_detail": null,
             "is_leaf": false
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "78",
+            "name": "Sentetik boş fasıl 78",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "79",
+            "name": "Sentetik boş fasıl 79",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "80",
+            "name": "Sentetik boş fasıl 80",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "81",
+            "name": "Sentetik boş fasıl 81",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "82",
+            "name": "Sentetik boş fasıl 82",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "83",
+            "name": "Sentetik boş fasıl 83",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "84",
+            "name": "Sentetik boş fasıl 84",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "85",
+            "name": "Sentetik boş fasıl 85",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "86",
+            "name": "Sentetik boş fasıl 86",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "87",
+            "name": "Sentetik boş fasıl 87",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "88",
+            "name": "Sentetik boş fasıl 88",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "89",
+            "name": "Sentetik boş fasıl 89",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "90",
+            "name": "Sentetik boş fasıl 90",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "91",
+            "name": "Sentetik boş fasıl 91",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "92",
+            "name": "Sentetik boş fasıl 92",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "93",
+            "name": "Sentetik boş fasıl 93",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "94",
+            "name": "Sentetik boş fasıl 94",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "95",
+            "name": "Sentetik boş fasıl 95",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "96",
+            "name": "Sentetik boş fasıl 96",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
+          },
+          "children": []
+        },
+        {
+          "data": {
+            "code": "97",
+            "name": "Sentetik boş fasıl 97",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": true
           },
           "children": []
         }
