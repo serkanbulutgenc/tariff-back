@@ -45,41 +45,17 @@ To run the tests, check your test coverage, and generate an HTML coverage report
 
 Moved to [Live reloading and SASS compilation](https://cookiecutter-django.readthedocs.io/en/latest/2-local-development/developing-locally.html#using-webpack-or-gulp).
 
-### Celery
+### Local stack
 
-This app comes with Celery.
+    docker compose -f docker-compose.local.yml up
 
-To run a celery worker:
+This starts Django, PostgreSQL and a single-node Elasticsearch. Run the tests inside it:
 
-```bash
-cd tariff_code
-uv run celery -A config.celery_app worker -l info
-```
+    docker compose -f docker-compose.local.yml run --rm django pytest
 
-Please note: For Celery's import magic to work, it is important _where_ the celery commands are run. If you are in the same folder with _manage.py_, you should be right.
+Celery settings are kept but dormant: no Redis, worker, beat or Flower runs. Local emails are printed to the console.
 
-To run [periodic tasks](https://docs.celeryq.dev/en/stable/userguide/periodic-tasks.html), you'll need to start the celery beat scheduler service. You can start it as a standalone process:
-
-```bash
-cd tariff_code
-uv run celery -A config.celery_app beat
-```
-
-or you can embed the beat service inside a worker with the `-B` option (not recommended for production use):
-
-```bash
-cd tariff_code
-uv run celery -A config.celery_app worker -B -l info
-```
-
-### Email Server
-
-In development, it is often nice to be able to see emails that are being sent from your application. For that reason local SMTP server [Mailtrap Local](https://github.com/mailtrap/mailtrap-local) with a web interface is available as docker container.
-
-Container mailtrap-local will start automatically when you will run all docker containers.
-Please check [cookiecutter-django Docker documentation](https://cookiecutter-django.readthedocs.io/en/latest/2-local-development/developing-locally-docker.html) for more details how to start all containers.
-
-With Mailtrap Local running, to view messages that are sent by your application, open your browser and go to `http://127.0.0.1:3550`
+The API lives under `/api/v1/`. The OpenAPI schema (`/api/v1/openapi.json`) is public; the interactive docs (`/api/v1/docs`) require a staff login.
 
 ## Deployment
 
