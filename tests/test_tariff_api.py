@@ -103,6 +103,44 @@ def test_errors_share_one_shape(client, published, url, status, code):
     assert body["code"] == code
 
 
+def test_index_lists_every_coded_node_for_the_sitemap(client, published):
+    body = client.get("/api/v1/nodes/index/").json()
+
+    codes = [row["code"] for row in body["results"]]
+    # Coded nodes only: no sections and no grouping rows.
+    assert all(code.isdigit() for code in codes)
+    assert codes == sorted(codes)
+    assert {"01", "0101", "010129", "010129100000"} <= set(codes)
+    assert body["edition"] == 2026
+    assert (body["count"], body["page"], body["page_size"]) == (len(codes), 1, 5000)
+
+
+def test_index_is_paginated(client, published):
+    everything = client.get("/api/v1/nodes/index/").json()["results"]
+
+    pages = [
+        client.get(f"/api/v1/nodes/index/?page={page}&page_size=10").json()
+        for page in range(1, len(everything) // 10 + 3)
+    ]
+
+    assert [row for page in pages for row in page["results"]] == everything
+    assert all(page["count"] == len(everything) for page in pages)
+    assert [page["page"] for page in pages[:2]] == [1, 2]
+    assert len(pages[0]["results"]) == 10
+    assert pages[-1]["results"] == []
+
+
+@pytest.mark.parametrize(
+    "query",
+    ["page=0", "page=abc", "page=99999999999", "page_size=0", "page_size=5001"],
+)
+def test_index_rejects_bad_paging(client, published, query):
+    response = client.get(f"/api/v1/nodes/index/?{query}")
+
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+    assert response.json()["code"] == "validation_error"
+
+
 def test_unexpected_errors_share_the_shape(client, published, monkeypatch):
     def boom(node):
         raise RuntimeError
@@ -124,7 +162,13 @@ def test_missing_trailing_slash_still_redirects(client, published):
 
 @pytest.mark.parametrize(
     "url",
-    ["/api/v1/sections/", "/api/v1/sections/1/", "/api/v1/nodes/01/", "/api/v1/meta/"],
+    [
+        "/api/v1/sections/",
+        "/api/v1/sections/1/",
+        "/api/v1/nodes/01/",
+        "/api/v1/nodes/index/",
+        "/api/v1/meta/",
+    ],
 )
 def test_conditional_requests(client, published, url):
     first = client.get(url)

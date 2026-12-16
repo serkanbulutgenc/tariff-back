@@ -5,6 +5,7 @@ from django.conf import settings
 from django.http import HttpRequest
 from django.http import HttpResponse
 from django.utils.cache import get_conditional_response
+from ninja import Query
 from ninja import Router
 
 from config.errors import ApiError
@@ -17,12 +18,17 @@ from .queries import rates_of
 from .schemas import ErrorOut
 from .schemas import Meta
 from .schemas import NodeDetail
+from .schemas import NodeIndex
 from .schemas import SectionDetail
 from .schemas import SectionList
 
 CACHE_CONTROL = "public, max-age=300"
 # Bounds the lookup: larger integers overflow the database column.
 MAX_SECTION_NO = 99
+# The largest page of the node index: one sitemap file of the front end.
+INDEX_PAGE_SIZE = 5000
+# Far more pages than there are nodes; keeps the offset within the database's range.
+MAX_INDEX_PAGE = 100_000
 
 router = Router()
 
@@ -96,6 +102,35 @@ def get_section(request: HttpRequest, response: HttpResponse, no: int):
         "no": section.section_no,
         "name": section.name,
         "children": children_of(section),
+    }
+
+
+# Declared before "nodes/{code}/", which would otherwise capture "index".
+@router.get(
+    "nodes/index/",
+    response={HTTPStatus.OK: NodeIndex, HTTPStatus.SERVICE_UNAVAILABLE: ErrorOut},
+    operation_id="list_node_index",
+)
+def list_node_index(
+    request: HttpRequest,
+    response: HttpResponse,
+    page: int = Query(1, ge=1, le=MAX_INDEX_PAGE),
+    page_size: int = Query(INDEX_PAGE_SIZE, ge=1, le=INDEX_PAGE_SIZE),
+):
+    """Every coded node, in code order. A page past the end is empty."""
+    edition = _current_edition()
+    cached = _not_modified(request, response, edition)
+    if cached:
+        return cached
+    codes = edition.nodes.exclude(code="").order_by("code")
+    codes = codes.values_list("code", flat=True)
+    start = (page - 1) * page_size
+    return {
+        "edition": edition.year,
+        "count": codes.count(),
+        "page": page,
+        "page_size": page_size,
+        "results": [{"code": code} for code in codes[start : start + page_size]],
     }
 
 

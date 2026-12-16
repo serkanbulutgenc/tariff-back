@@ -267,6 +267,56 @@
         "title": "NodeDetail",
         "type": "object"
       },
+      "NodeIndex": {
+        "description": "One page of the coded nodes; ``count`` is the total across pages.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "edition": {
+            "title": "Edition",
+            "type": "integer"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/NodeIndexEntry"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "edition",
+          "count",
+          "page",
+          "page_size",
+          "results"
+        ],
+        "title": "NodeIndex",
+        "type": "object"
+      },
+      "NodeIndexEntry": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "NodeIndexEntry",
+        "type": "object"
+      },
       "Rate": {
         "description": "Percentages are decimal text. ``raw`` explains a non-calculable rate.",
         "properties": {
@@ -450,6 +500,61 @@
           }
         },
         "summary": "Get Meta"
+      }
+    },
+    "/api/v1/nodes/index/": {
+      "get": {
+        "description": "Every coded node, in code order. A page past the end is empty.",
+        "operationId": "list_node_index",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 100000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 5000,
+              "maximum": 5000,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeIndex"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "List Node Index"
       }
     },
     "/api/v1/nodes/{code}/": {

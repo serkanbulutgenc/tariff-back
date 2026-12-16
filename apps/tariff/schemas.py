@@ -68,6 +68,20 @@ class Rate(Schema):
     emy_rate: str | None
 
 
+class NodeIndexEntry(Schema):
+    code: str
+
+
+class NodeIndex(Schema):
+    """One page of the coded nodes; ``count`` is the total across pages."""
+
+    edition: int
+    count: int
+    page: int
+    page_size: int
+    results: list[NodeIndexEntry]
+
+
 class NodeDetail(Schema):
     edition: int
     code: str
