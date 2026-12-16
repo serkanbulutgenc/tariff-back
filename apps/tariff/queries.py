@@ -66,14 +66,14 @@ def rates_of(node: Node) -> list[dict]:
                 "description": rate.group.description,
             },
             "calculable": rate.calculable,
-            "rate": _decimal_text(rate.rate),
+            "rate": decimal_text(rate.rate),
             "raw": rate.raw or None,
-            "emy_rate": _decimal_text(rate.emy_rate),
+            "emy_rate": decimal_text(rate.emy_rate),
         }
         for rate in rates
     ]
 
 
-def _decimal_text(value: Decimal | None) -> str | None:
+def decimal_text(value: Decimal | None) -> str | None:
     """Without trailing zeros: 12.500 is "12.5", 10.000 is "10"."""
     return None if value is None else f"{value.normalize():f}"
