@@ -9,6 +9,7 @@ from django.views.generic import TemplateView
 
 from .api import api
 from .errors import unknown_api_path
+from .health import health
 
 urlpatterns = [
     path("", TemplateView.as_view(template_name="pages/home.html"), name="home"),
@@ -25,6 +26,7 @@ urlpatterns = [
 # API URLS
 urlpatterns += [
     # API base url
+    path("api/health/", health),
     path("api/v1/", api.urls),
     # Only with a trailing slash, so that APPEND_SLASH keeps working.
     re_path(r"^api/v1/(?:.*/)?$", unknown_api_path),
