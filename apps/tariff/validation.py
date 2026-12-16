@@ -19,6 +19,15 @@ NODE_TYPES = {
     "SUBHEADING": Level.SUBHEADING,
     "GTIP": Level.GTIP,
 }
+# How the report names each level (GLOSSARY.md).
+LEVEL_NAMES = {
+    Level.SECTION: "Bölüm",
+    Level.CHAPTER: "Fasıl",
+    Level.HEADING: "Pozisyon",
+    Level.SUBHEADING: "Alt Pozisyon",
+    Level.GTIP: "GTİP",
+    Level.GROUPING: "Gruplama Satırı",
+}
 # Coded levels from the top; a child must rank below its nearest coded ancestor.
 RANKS = {
     Level.CHAPTER: 1,
@@ -33,6 +42,7 @@ CODE_LENGTHS = {
     Level.GTIP: 12,
 }
 MAX_SECTION_NO = 21
+SECTION_NO_DIGITS = len(str(MAX_SECTION_NO))
 # Every one of these must be in the file, except the reserved ones.
 CHAPTERS = [f"{number:02}" for number in range(1, 98)]
 RESERVED_CHAPTERS = {"77", "98"}
@@ -218,7 +228,12 @@ class _Walk:
 
     def _check_section_no(self, row: _Row) -> int | None:
         code = row.code
-        if not (_is_digits(code) and 1 <= int(code) <= MAX_SECTION_NO):
+        # The length check comes first: int() raises on thousands of digits.
+        if not (
+            _is_digits(code)
+            and len(code) <= SECTION_NO_DIGITS
+            and 1 <= int(code) <= MAX_SECTION_NO
+        ):
             self.report.error(
                 Rule.SECTION_NO,
                 f"{row.where}: Bölüm No 1-{MAX_SECTION_NO} arasında olmalı: {code!r}.",
@@ -238,13 +253,17 @@ class _Walk:
     def _check_code(self, row: _Row) -> None:
         code = row.code
         if not code:
-            self.report.error(Rule.CODELESS, f"{row.where}: {row.level} kodsuz.")
+            self.report.error(
+                Rule.CODELESS,
+                f"{row.where}: {LEVEL_NAMES[row.level]} kodsuz.",
+            )
             return
         length = CODE_LENGTHS[row.level]
         if not (_is_digits(code) and len(code) == length):
             self.report.error(
                 Rule.CODE_FORMAT,
-                f"{row.where}: {row.level} Kodu {length} rakam olmalı: {code!r}.",
+                f"{row.where}: {LEVEL_NAMES[row.level]} Kodu {length} rakam "
+                f"olmalı: {code!r}.",
             )
         if code in self.codes:
             self.report.error(
@@ -272,12 +291,14 @@ def _hierarchy_problem(level: Level, ancestor: str) -> str | None:
         pass
     elif ancestor == Level.SECTION:
         if level != Level.CHAPTER:
-            problem = f"Bölüm altında yalnızca Fasıl olabilir: {level}."
+            problem = f"Bölüm altında yalnızca Fasıl olabilir: {LEVEL_NAMES[level]}."
     elif (
         RANKS[level] <= RANKS[Level(ancestor)]
         and not level == ancestor == Level.SUBHEADING
     ):
-        problem = f"{level}, {ancestor} altında olamaz."
+        problem = (
+            f"{LEVEL_NAMES[level]}, {LEVEL_NAMES[Level(ancestor)]} altında olamaz."
+        )
     return problem
 
 

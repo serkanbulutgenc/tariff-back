@@ -379,3 +379,22 @@ def test_rollback_to_a_previous_edition(client, tmp_path):
     assert client.get("/api/v1/nodes/0101/").status_code == HTTPStatus.NOT_FOUND
     assert Node.objects.count() == rows
     assert Node.objects.filter(edition__year=2027, code="0101").exists()
+
+
+def test_an_overlong_section_no_is_reported():
+    assert rules([*tree(), section("1" * 5000)]) == [Rule.SECTION_NO]
+
+
+@pytest.mark.parametrize(
+    ("rows", "expected"),
+    [
+        (heading("0101", heading("0102")), "Pozisyon, Pozisyon altında olamaz."),
+        (sub("010100", heading("0101")), "Pozisyon, Alt Pozisyon altında olamaz."),
+        (row("SUBHEADING", ""), "Alt Pozisyon kodsuz."),
+        (sub("0101", gtip("010100000000")), "Alt Pozisyon Kodu 6 rakam olmalı"),
+    ],
+)
+def test_the_report_names_levels_in_turkish(rows, expected):
+    _, report = validate(tree(rows))
+
+    assert expected in str(report)
