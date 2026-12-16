@@ -1,0 +1,4 @@
+code,name,description,order
+DU,Diğer Ülkeler,"Listede ayrıca sayılmayan bütün ülkeler; genel oran.",1
+AB,AB/BK,"Avrupa Birliği üyesi ülkeler ile Birleşik Krallık.",2
+EAGU,En az gelişmiş ülkeler,"Genelleştirilmiş Tercihler Sistemi kapsamındaki en az gelişmiş ülkeler.",3

@@ -263,6 +263,16 @@ LOGGING = {
 REDIS_URL = env("REDIS_URL", default="redis://redis:6379/0")
 REDIS_SSL = REDIS_URL.startswith("rediss://")
 
+# Tariff (served by GET /api/v1/meta/)
+# ------------------------------------------------------------------------------
+# Percentages offered by the calculator; KDV is not tied to a GTİP.
+KDV_RATES = ["1", "10", "20"]
+DEFAULT_KDV_RATE = "20"
+DISCLAIMER = (
+    "Bu bilgiler bağlayıcı değildir. İşlem yapmadan önce resmî mevzuatı ve "
+    "yetkili kurumları esas alın."
+)
+
 # Elasticsearch
 # ------------------------------------------------------------------------------
 ELASTICSEARCH_URL = env("ELASTICSEARCH_URL", default="http://elasticsearch:9200")

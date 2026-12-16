@@ -1,5 +1,7 @@
+import hashlib
 from http import HTTPStatus
 
+from django.conf import settings
 from django.http import HttpRequest
 from django.http import HttpResponse
 from django.utils.cache import get_conditional_response
@@ -11,7 +13,9 @@ from .models import Edition
 from .models import Level
 from .queries import ancestors_of
 from .queries import children_of
+from .queries import rates_of
 from .schemas import ErrorOut
+from .schemas import Meta
 from .schemas import NodeDetail
 from .schemas import SectionDetail
 from .schemas import SectionList
@@ -38,10 +42,11 @@ def _not_modified(
     request: HttpRequest,
     response: HttpResponse,
     edition: Edition,
+    variant: str = "",
 ) -> HttpResponse | None:
     """Set the cache headers; return a 304 if the client is up to date."""
     # Publishing time is part of the tag so that a rollback changes it too.
-    etag = f'"{edition.year}-{edition.published_at.timestamp()}"'
+    etag = f'"{edition.year}-{edition.published_at.timestamp()}{variant}"'
     response["ETag"] = etag
     response["Cache-Control"] = CACHE_CONTROL
     result = get_conditional_response(request, etag=etag, response=response)
@@ -102,6 +107,8 @@ def get_section(request: HttpRequest, response: HttpResponse, no: int):
         HTTPStatus.SERVICE_UNAVAILABLE: ErrorOut,
     },
     operation_id="get_node",
+    # Leaves "rates" out of every response that does not set it.
+    exclude_unset=True,
 )
 def get_node(request: HttpRequest, response: HttpResponse, code: str):
     edition = _current_edition()
@@ -111,7 +118,7 @@ def get_node(request: HttpRequest, response: HttpResponse, code: str):
     cached = _not_modified(request, response, edition)
     if cached:
         return cached
-    return {
+    body = {
         "edition": edition.year,
         "code": node.code,
         "level": node.level,
@@ -120,3 +127,25 @@ def get_node(request: HttpRequest, response: HttpResponse, code: str):
         "ancestors": ancestors_of(node),
         "children": children_of(node),
     }
+    if node.level == Level.GTIP:
+        body["rates"] = rates_of(node)
+    return body
+
+
+@router.get(
+    "meta/",
+    response={HTTPStatus.OK: Meta, HTTPStatus.SERVICE_UNAVAILABLE: ErrorOut},
+    operation_id="get_meta",
+)
+def get_meta(request: HttpRequest, response: HttpResponse):
+    edition = _current_edition()
+    body = {
+        "edition": edition.year,
+        "disclaimer": settings.DISCLAIMER,
+        "kdv_rates": settings.KDV_RATES,
+        "default_kdv_rate": settings.DEFAULT_KDV_RATE,
+    }
+    # The configured values can change with a deploy, without a new publish.
+    digest = hashlib.sha256(repr(body).encode()).hexdigest()[:12]
+    cached = _not_modified(request, response, edition, variant=f"-{digest}")
+    return cached or body

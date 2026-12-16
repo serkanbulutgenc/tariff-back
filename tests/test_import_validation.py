@@ -11,6 +11,7 @@ from apps.tariff.models import Edition
 from apps.tariff.models import Node
 from apps.tariff.validation import Rule
 from apps.tariff.validation import validate
+from tests.synthetic import load_no_rates
 
 
 def row(node_type, code, *children, name="Satır", leaf=None):
@@ -353,6 +354,7 @@ def test_dry_run_exits_non_zero_on_errors(tmp_path, roots, message):
 def test_dry_run_reports_a_published_edition(tmp_path):
     path = write(tmp_path, tree())
     call_command("import_tariff", path, edition=2026)
+    load_no_rates(tmp_path, 2026)
     call_command("publish_edition", 2026)
 
     with pytest.raises(CommandError, match="salt okunur"):
@@ -362,10 +364,12 @@ def test_dry_run_reports_a_published_edition(tmp_path):
 @pytest.mark.django_db
 def test_rollback_to_a_previous_edition(client, tmp_path):
     call_command("import_tariff", write(tmp_path, tree()), edition=2026)
+    load_no_rates(tmp_path, 2026)
     call_command("publish_edition", 2026)
     first = client.get("/api/v1/sections/")["ETag"]
     newer = write(tmp_path, tree(heading("0101")))
     call_command("import_tariff", newer, edition=2027)
+    load_no_rates(tmp_path, 2027)
     call_command("publish_edition", 2027)
     second = client.get("/api/v1/sections/")["ETag"]
     rows = Node.objects.count()

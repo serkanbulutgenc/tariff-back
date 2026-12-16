@@ -23,7 +23,7 @@ ROOT_KEY = "tariffs"
 
 
 class TariffImportError(Exception):
-    """The file was rejected. ``report`` holds every problem found."""
+    """The input was rejected. ``report`` holds every problem found."""
 
     def __init__(self, report: Report):
         super().__init__(str(report))

@@ -77,6 +77,15 @@ class Rule(StrEnum):
     SECTION_NO = "Bölüm No"
     CHILDLESS_GROUPING = "Alt satırı olmayan Gruplama Satırı"
     RESERVED_EMPTY = "Saklı tutulan Fasıl boş"
+    # Rates import.
+    CSV_FORMAT = "CSV biçimi"
+    GROUP = "Menşe Grubu sözlüğü"
+    UNKNOWN_CODE = "Ağaçta GTİP yaprağı olmayan Kod"
+    UNKNOWN_GROUP = "Bilinmeyen Menşe Grubu"
+    DUPLICATE_RATE = "Tekrar eden (Kod, grup)"
+    RATE_VALUE = "Oran alanları"
+    MISSING_GENERAL = "DU satırı olmayan GTİP"
+    UNUSED_GROUP = "Kullanılmayan Menşe Grubu"
 
 
 @dataclass(frozen=True)
