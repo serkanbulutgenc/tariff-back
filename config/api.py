@@ -2,6 +2,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from ninja import NinjaAPI
 from ninja import Swagger
 
+from apps.search.api import router as search_router
 from apps.tariff.api import router as tariff_router
 
 from .errors import register_error_handlers
@@ -26,3 +27,4 @@ api = NinjaAPI(
 )
 register_error_handlers(api)
 api.add_router("", tariff_router)
+api.add_router("", search_router)

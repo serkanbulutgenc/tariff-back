@@ -1,6 +1,7 @@
 from django.core.management.base import BaseCommand
 from django.core.management.base import CommandError
 
+from apps.search.index import SearchIndexError
 from apps.tariff.models import Edition
 from apps.tariff.publishing import PublishError
 from apps.tariff.publishing import publish_edition
@@ -20,4 +21,7 @@ class Command(BaseCommand):
             raise CommandError(msg) from exc
         except PublishError as exc:
             raise CommandError(str(exc)) from exc
+        except SearchIndexError as exc:
+            msg = f"Arama indeksi kurulamadı; yayın iptal edildi: {exc}"
+            raise CommandError(msg) from exc
         self.stdout.write(f"{year} Cetvel Sürümü yayında.")
