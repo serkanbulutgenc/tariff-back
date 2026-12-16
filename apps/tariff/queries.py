@@ -1,7 +1,14 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from django.db.models import Q
 
 from .models import Level
 from .models import Node
+
+if TYPE_CHECKING:
+    from decimal import Decimal
 
 
 def children_of(node: Node) -> list[dict]:
@@ -47,3 +54,26 @@ def ancestors_of(node: Node) -> list[dict]:
         }
         for ancestor in Node.objects.get_ancestors(node)
     ]
+
+
+def rates_of(node: Node) -> list[dict]:
+    rates = node.rates.select_related("group").order_by("group__order", "group__code")
+    return [
+        {
+            "group": {
+                "code": rate.group.code,
+                "name": rate.group.name,
+                "description": rate.group.description,
+            },
+            "calculable": rate.calculable,
+            "rate": _decimal_text(rate.rate),
+            "raw": rate.raw or None,
+            "emy_rate": _decimal_text(rate.emy_rate),
+        }
+        for rate in rates
+    ]
+
+
+def _decimal_text(value: Decimal | None) -> str | None:
+    """Without trailing zeros: 12.500 is "12.5", 10.000 is "10"."""
+    return None if value is None else f"{value.normalize():f}"

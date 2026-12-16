@@ -1,7 +1,6 @@
 import copy
 import json
 from http import HTTPStatus
-from pathlib import Path
 
 import pytest
 from django.core.management import CommandError
@@ -9,17 +8,18 @@ from django.core.management import call_command
 
 from apps.tariff.models import Edition
 from apps.tariff.models import Node
+from tests.synthetic import TREE
+from tests.synthetic import load_synthetic
+from tests.synthetic import publish_synthetic
 
 pytestmark = pytest.mark.django_db
-
-TREE = Path(__file__).parent / "fixtures" / "synthetic" / "tree.json"
 
 
 def load(path=TREE, year=2026):
     call_command("import_tariff", str(path), edition=year)
 
 
-def tree_with(tmp_path, change) -> Path:
+def tree_with(tmp_path, change):
     document = copy.deepcopy(json.loads(TREE.read_text()))
     change(document["tariffs"])
     path = tmp_path / "tree.json"
@@ -36,13 +36,12 @@ def test_import_creates_a_draft_that_visitors_cannot_see(client):
 
 
 def test_publish_switches_the_current_edition(client, tmp_path):
-    load()
-    call_command("publish_edition", 2026)
+    publish_synthetic()
     renamed = tree_with(
         tmp_path,
         lambda roots: roots[0]["data"].update(name="Yeni ad"),
     )
-    load(renamed, year=2027)
+    load_synthetic(2027, tree=renamed)
     assert client.get("/api/v1/sections/").json()["edition"] == 2026
 
     call_command("publish_edition", 2027)
@@ -70,8 +69,7 @@ def test_a_draft_can_be_imported_again():
 
 
 def test_a_published_edition_is_read_only():
-    load()
-    call_command("publish_edition", 2026)
+    publish_synthetic()
 
     with pytest.raises(CommandError, match="salt okunur"):
         load()

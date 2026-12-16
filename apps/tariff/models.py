@@ -63,3 +63,65 @@ class Node(MP_Node):
 
     def __str__(self):
         return f"{self.code or self.section_no or ''} {self.name}".strip()
+
+
+# Every edition's dictionary has this group; its rate is the general one.
+GENERAL_GROUP = "DU"
+
+
+class OriginGroup(models.Model):
+    """Countries sharing a rate (Menşe Grubu); each edition has its own set."""
+
+    edition = models.ForeignKey(
+        Edition,
+        on_delete=models.CASCADE,
+        related_name="origin_groups",
+    )
+    code = models.CharField(max_length=20)
+    name = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    order = models.PositiveSmallIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["edition", "code"],
+                name="tariff_unique_group_code_per_edition",
+            ),
+        ]
+
+    def __str__(self):
+        return self.code
+
+
+class Rate(models.Model):
+    """The customs duty rate of a GTİP for one origin group."""
+
+    node = models.ForeignKey(Node, on_delete=models.CASCADE, related_name="rates")
+    group = models.ForeignKey(
+        OriginGroup,
+        on_delete=models.CASCADE,
+        related_name="rates",
+    )
+    calculable = models.BooleanField()
+    # Percent; null exactly when not calculable.
+    rate = models.DecimalField(max_digits=6, decimal_places=3, null=True, blank=True)
+    # The source cell as written; required when not calculable.
+    raw = models.TextField(blank=True)
+    emy_rate = models.DecimalField(
+        max_digits=6,
+        decimal_places=3,
+        null=True,
+        blank=True,
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["node", "group"],
+                name="tariff_unique_rate_per_node_and_group",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.node_id}/{self.group_id}"

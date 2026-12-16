@@ -167,6 +167,37 @@
         "title": "ErrorOut",
         "type": "object"
       },
+      "Meta": {
+        "properties": {
+          "default_kdv_rate": {
+            "title": "Default Kdv Rate",
+            "type": "string"
+          },
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "edition": {
+            "title": "Edition",
+            "type": "integer"
+          },
+          "kdv_rates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Kdv Rates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "edition",
+          "disclaimer",
+          "kdv_rates",
+          "default_kdv_rate"
+        ],
+        "title": "Meta",
+        "type": "object"
+      },
       "NodeDetail": {
         "properties": {
           "ancestors": {
@@ -208,6 +239,20 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "rates": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Rate"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rates"
           }
         },
         "required": [
@@ -220,6 +265,83 @@
           "children"
         ],
         "title": "NodeDetail",
+        "type": "object"
+      },
+      "Rate": {
+        "description": "Percentages are decimal text. ``raw`` explains a non-calculable rate.",
+        "properties": {
+          "calculable": {
+            "title": "Calculable",
+            "type": "boolean"
+          },
+          "emy_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emy Rate"
+          },
+          "group": {
+            "$ref": "#/components/schemas/RateGroup"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw"
+          }
+        },
+        "required": [
+          "group",
+          "calculable",
+          "rate",
+          "raw",
+          "emy_rate"
+        ],
+        "title": "Rate",
+        "type": "object"
+      },
+      "RateGroup": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "description"
+        ],
+        "title": "RateGroup",
         "type": "object"
       },
       "SectionDetail": {
@@ -301,6 +423,35 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/meta/": {
+      "get": {
+        "operationId": "get_meta",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meta"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Meta"
+      }
+    },
     "/api/v1/nodes/{code}/": {
       "get": {
         "operationId": "get_node",

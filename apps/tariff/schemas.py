@@ -52,6 +52,22 @@ class SectionDetail(Schema):
     children: list[Child]
 
 
+class RateGroup(Schema):
+    code: str
+    name: str
+    description: str
+
+
+class Rate(Schema):
+    """Percentages are decimal text. ``raw`` explains a non-calculable rate."""
+
+    group: RateGroup
+    calculable: bool
+    rate: str | None
+    raw: str | None
+    emy_rate: str | None
+
+
 class NodeDetail(Schema):
     edition: int
     code: str
@@ -61,3 +77,12 @@ class NodeDetail(Schema):
     # From the section down to the parent.
     ancestors: list[Ancestor]
     children: list[Child]
+    # Only a GTİP has this field.
+    rates: list[Rate] | None = None
+
+
+class Meta(Schema):
+    edition: int
+    disclaimer: str
+    kdv_rates: list[str]
+    default_kdv_rate: str

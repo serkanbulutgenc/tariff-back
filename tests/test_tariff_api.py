@@ -6,17 +6,16 @@ import pytest
 from django.core.management import call_command
 
 from config.api import api
+from tests.synthetic import publish_synthetic
 
 pytestmark = pytest.mark.django_db
 
 ROOT = Path(__file__).parent.parent
-TREE = Path(__file__).parent / "fixtures" / "synthetic" / "tree.json"
 
 
 @pytest.fixture
 def published():
-    call_command("import_tariff", str(TREE), edition=2026)
-    call_command("publish_edition", 2026)
+    publish_synthetic()
 
 
 def names(rows):
@@ -125,7 +124,7 @@ def test_missing_trailing_slash_still_redirects(client, published):
 
 @pytest.mark.parametrize(
     "url",
-    ["/api/v1/sections/", "/api/v1/sections/1/", "/api/v1/nodes/01/"],
+    ["/api/v1/sections/", "/api/v1/sections/1/", "/api/v1/nodes/01/", "/api/v1/meta/"],
 )
 def test_conditional_requests(client, published, url):
     first = client.get(url)

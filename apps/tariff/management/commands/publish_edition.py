@@ -2,6 +2,7 @@ from django.core.management.base import BaseCommand
 from django.core.management.base import CommandError
 
 from apps.tariff.models import Edition
+from apps.tariff.publishing import PublishError
 from apps.tariff.publishing import publish_edition
 
 
@@ -17,4 +18,6 @@ class Command(BaseCommand):
         except Edition.DoesNotExist as exc:
             msg = f"{year} Cetvel Sürümü bulunamadı."
             raise CommandError(msg) from exc
+        except PublishError as exc:
+            raise CommandError(str(exc)) from exc
         self.stdout.write(f"{year} Cetvel Sürümü yayında.")
