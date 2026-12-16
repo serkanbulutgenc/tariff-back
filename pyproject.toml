@@ -142,6 +142,10 @@ lint.ignore = [
   # Deactivated because it can make the code slow:
   # https://github.com/astral-sh/ruff/issues/7871
 ]
+lint.per-file-ignores."apps/*/api.py" = [ "TC002" ]  # ninja reads annotations at runtime
+lint.per-file-ignores."tests/**" = [ "PLR2004" ]
+# Turkish letters are intended, not look-alikes.
+lint.allowed-confusables = [ "’", "İ", "ı" ]
 lint.isort.force-single-line = true
 
 # ==== pyproject-fmt ====

@@ -2,6 +2,10 @@ from django.contrib.admin.views.decorators import staff_member_required
 from ninja import NinjaAPI
 from ninja import Swagger
 
+from apps.tariff.api import router as tariff_router
+
+from .errors import register_error_handlers
+
 
 class StaffSwagger(Swagger):
     """Interactive docs for staff only.
@@ -14,4 +18,11 @@ class StaffSwagger(Swagger):
         return view(request, api, **kwargs)
 
 
-api = NinjaAPI(urls_namespace="api", docs=StaffSwagger())
+api = NinjaAPI(
+    title="GTİP Tarife Bilgi API",
+    version="1.0.0",
+    urls_namespace="api",
+    docs=StaffSwagger(),
+)
+register_error_handlers(api)
+api.add_router("", tariff_router)

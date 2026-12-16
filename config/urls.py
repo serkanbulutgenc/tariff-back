@@ -3,10 +3,12 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include
 from django.urls import path
+from django.urls import re_path
 from django.views import defaults as default_views
 from django.views.generic import TemplateView
 
 from .api import api
+from .errors import unknown_api_path
 
 urlpatterns = [
     path("", TemplateView.as_view(template_name="pages/home.html"), name="home"),
@@ -24,6 +26,8 @@ urlpatterns = [
 urlpatterns += [
     # API base url
     path("api/v1/", api.urls),
+    # Only with a trailing slash, so that APPEND_SLASH keeps working.
+    re_path(r"^api/v1/(?:.*/)?$", unknown_api_path),
 ]
 
 if settings.DEBUG:

@@ -40,3 +40,7 @@ manage +args:
 # pytest: Run tests with pytest.
 pytest *args:
     @docker compose run --rm django pytest {{args}}
+
+# openapi: Refresh the committed OpenAPI snapshot.
+openapi:
+    @docker compose run --rm django python ./manage.py export_openapi_schema --api config.api.api --indent 2 --sorted --output openapi.json

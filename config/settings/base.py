@@ -89,10 +89,11 @@ THIRD_PARTY_APPS = [
     "django_celery_beat",
     "corsheaders",
     "treebeard",
+    "ninja",
 ]
 
 LOCAL_APPS = [
-    # Your stuff: custom apps go here
+    "apps.tariff",
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
