@@ -1,0 +1,433 @@
+{
+  "components": {
+    "schemas": {
+      "Ancestor": {
+        "description": "``section`` has ``no``; ``node`` has ``code`` and ``level``.",
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "kind": {
+            "enum": [
+              "section",
+              "node",
+              "grouping"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "chapter",
+                  "heading",
+                  "subheading",
+                  "gtip"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "no",
+          "code",
+          "level"
+        ],
+        "title": "Ancestor",
+        "type": "object"
+      },
+      "Child": {
+        "description": "A ``grouping`` row nests the rows under it; a ``node`` row nests nothing.",
+        "properties": {
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/Child"
+            },
+            "title": "Children",
+            "type": "array"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "is_leaf": {
+            "title": "Is Leaf",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "node",
+              "grouping"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "chapter",
+                  "heading",
+                  "subheading",
+                  "gtip"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "code",
+          "level",
+          "is_leaf",
+          "children"
+        ],
+        "title": "Child",
+        "type": "object"
+      },
+      "ErrorOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "details"
+        ],
+        "title": "ErrorOut",
+        "type": "object"
+      },
+      "NodeDetail": {
+        "properties": {
+          "ancestors": {
+            "items": {
+              "$ref": "#/components/schemas/Ancestor"
+            },
+            "title": "Ancestors",
+            "type": "array"
+          },
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/Child"
+            },
+            "title": "Children",
+            "type": "array"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "edition": {
+            "title": "Edition",
+            "type": "integer"
+          },
+          "is_leaf": {
+            "title": "Is Leaf",
+            "type": "boolean"
+          },
+          "level": {
+            "enum": [
+              "chapter",
+              "heading",
+              "subheading",
+              "gtip"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "edition",
+          "code",
+          "level",
+          "name",
+          "is_leaf",
+          "ancestors",
+          "children"
+        ],
+        "title": "NodeDetail",
+        "type": "object"
+      },
+      "SectionDetail": {
+        "properties": {
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/Child"
+            },
+            "title": "Children",
+            "type": "array"
+          },
+          "edition": {
+            "title": "Edition",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "no": {
+            "title": "No",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "edition",
+          "no",
+          "name",
+          "children"
+        ],
+        "title": "SectionDetail",
+        "type": "object"
+      },
+      "SectionList": {
+        "properties": {
+          "edition": {
+            "title": "Edition",
+            "type": "integer"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SectionSummary"
+            },
+            "title": "Sections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "edition",
+          "sections"
+        ],
+        "title": "SectionList",
+        "type": "object"
+      },
+      "SectionSummary": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "no": {
+            "title": "No",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "no",
+          "name"
+        ],
+        "title": "SectionSummary",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "",
+    "title": "GTİP Tarife Bilgi API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/nodes/{code}/": {
+      "get": {
+        "operationId": "get_node",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Node"
+      }
+    },
+    "/api/v1/sections/": {
+      "get": {
+        "operationId": "list_sections",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SectionList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "List Sections"
+      }
+    },
+    "/api/v1/sections/{no}/": {
+      "get": {
+        "operationId": "get_section",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "no",
+            "required": true,
+            "schema": {
+              "title": "No",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SectionDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Section"
+      }
+    }
+  },
+  "servers": []
+}

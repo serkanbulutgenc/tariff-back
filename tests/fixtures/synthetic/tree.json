@@ -1,0 +1,259 @@
+{
+  "tariffs": [
+    {
+      "data": {
+        "code": "1",
+        "name": "Sentetik canlı hayvanlar",
+        "node_type": "SECTION",
+        "description_detail": null,
+        "is_leaf": false
+      },
+      "children": [
+        {
+          "data": {
+            "code": "01",
+            "name": "Canlı hayvanlar",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": false
+          },
+          "children": [
+            {
+              "data": {
+                "code": "0101",
+                "name": "Canlı atlar, eşekler:",
+                "node_type": "HEADING",
+                "description_detail": null,
+                "is_leaf": false
+              },
+              "children": [
+                {
+                  "data": {
+                    "code": "",
+                    "name": "Atlar:",
+                    "node_type": "HEADING",
+                    "description_detail": null,
+                    "is_leaf": false
+                  },
+                  "children": [
+                    {
+                      "data": {
+                        "code": "010121000000",
+                        "name": "Damızlıklar",
+                        "node_type": "GTIP",
+                        "description_detail": null,
+                        "is_leaf": true
+                      },
+                      "children": []
+                    },
+                    {
+                      "data": {
+                        "code": "010129",
+                        "name": "Diğerleri:",
+                        "node_type": "SUBHEADING",
+                        "description_detail": null,
+                        "is_leaf": false
+                      },
+                      "children": [
+                        {
+                          "data": {
+                            "code": "",
+                            "name": "Kasaplık olanlar:",
+                            "node_type": "HEADING",
+                            "description_detail": null,
+                            "is_leaf": false
+                          },
+                          "children": [
+                            {
+                              "data": {
+                                "code": "",
+                                "name": "Yerli:",
+                                "node_type": "HEADING",
+                                "description_detail": null,
+                                "is_leaf": false
+                              },
+                              "children": [
+                                {
+                                  "data": {
+                                    "code": "010129100000",
+                                    "name": "İnek sütüyle beslenen",
+                                    "node_type": "GTIP",
+                                    "description_detail": null,
+                                    "is_leaf": true
+                                  },
+                                  "children": []
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "data": {
+                            "code": "010129900000",
+                            "name": "Diğerleri",
+                            "node_type": "GTIP",
+                            "description_detail": null,
+                            "is_leaf": true
+                          },
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "data": {
+                    "code": "010130000000",
+                    "name": "Eşekler",
+                    "node_type": "GTIP",
+                    "description_detail": null,
+                    "is_leaf": true
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "data": {
+                "code": "010200",
+                "name": "Ara düzeyi atlanan alt pozisyon:",
+                "node_type": "SUBHEADING",
+                "description_detail": null,
+                "is_leaf": false
+              },
+              "children": [
+                {
+                  "data": {
+                    "code": "010210",
+                    "name": "İç içe alt pozisyon:",
+                    "node_type": "SUBHEADING",
+                    "description_detail": null,
+                    "is_leaf": false
+                  },
+                  "children": [
+                    {
+                      "data": {
+                        "code": "010210000011",
+                        "name": "Ilıman iklim ırkları",
+                        "node_type": "GTIP",
+                        "description_detail": null,
+                        "is_leaf": true
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "data": {
+                "code": "010900000000",
+                "name": "Fasıla doğrudan bağlı kalem",
+                "node_type": "GTIP",
+                "description_detail": null,
+                "is_leaf": true
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "data": {
+            "code": "09",
+            "name": "Kahve, çay, maté ve baharat",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": false
+          },
+          "children": [
+            {
+              "data": {
+                "code": "0902",
+                "name": "Çay:",
+                "node_type": "HEADING",
+                "description_detail": null,
+                "is_leaf": false
+              },
+              "children": [
+                {
+                  "data": {
+                    "code": "090210000000",
+                    "name": "Yeşil çay (İthal)",
+                    "node_type": "GTIP",
+                    "description_detail": null,
+                    "is_leaf": true
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "data": {
+        "code": "10",
+        "name": "Sentetik kâğıt hamuru",
+        "node_type": "SECTION",
+        "description_detail": null,
+        "is_leaf": false
+      },
+      "children": [
+        {
+          "data": {
+            "code": "10",
+            "name": "Hububat",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": false
+          },
+          "children": [
+            {
+              "data": {
+                "code": "1001",
+                "name": "Buğday ve mahlut:",
+                "node_type": "HEADING",
+                "description_detail": null,
+                "is_leaf": false
+              },
+              "children": [
+                {
+                  "data": {
+                    "code": "100111000000",
+                    "name": "Tohumluk",
+                    "node_type": "GTIP",
+                    "description_detail": null,
+                    "is_leaf": true
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "data": {
+        "code": "15",
+        "name": "Sentetik rezerve",
+        "node_type": "SECTION",
+        "description_detail": null,
+        "is_leaf": false
+      },
+      "children": [
+        {
+          "data": {
+            "code": "77",
+            "name": "Armonize Sistemde ileride kullanılmak üzere saklı tutulmuştur",
+            "node_type": "CHAPTER",
+            "description_detail": null,
+            "is_leaf": false
+          },
+          "children": []
+        }
+      ]
+    }
+  ]
+}
