@@ -61,6 +61,14 @@ The API lives under `/api/v1/`. The OpenAPI schema (`/api/v1/openapi.json`) is p
 
 The following details how to deploy this application.
 
+### Search index
+
+The search index is built only when an edition is published, so a change to the analyzers or mappings in `apps/search/index.py` does not reach an index that already exists. After deploying such a change, publish the current edition again:
+
+    python manage.py publish_edition <current year>
+
+Run it for the current edition only, because publishing an edition also makes it the current one. An earlier edition gets a new index if it is ever published again.
+
 ### Docker
 
 See detailed [cookiecutter-django Docker documentation](https://cookiecutter-django.readthedocs.io/en/latest/3-deployment/deployment-with-docker.html).
