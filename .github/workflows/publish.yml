@@ -32,3 +32,10 @@ jobs:
         run: |
           docker push "$IMAGE:$GITHUB_SHA"
           docker push "$IMAGE:main"
+      # The deploy workflow in tariff-infra tests the new image and deploys it.
+      - name: Ask tariff-infra to deploy
+        env:
+          GH_TOKEN: ${{ secrets.TARIFF_INFRA_DISPATCH_TOKEN }}
+        run: |
+          gh api --method POST repos/serkanbulutgenc/tariff-infra/dispatches \
+            -f event_type=deploy -f "client_payload[app]=back" -f "client_payload[sha]=$GITHUB_SHA"
