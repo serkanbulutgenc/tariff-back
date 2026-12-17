@@ -1,4 +1,7 @@
 # ruff: noqa: E501
+import sentry_sdk
+from sentry_sdk.integrations.django import DjangoIntegration
+
 from .base import *  # noqa: F403
 from .base import DATABASES
 from .base import INSTALLED_APPS
@@ -151,6 +154,18 @@ LOGGING = {
         },
     },
 }
+
+# Sentry
+# ------------------------------------------------------------------------------
+# Empty or unset SENTRY_DSN disables Sentry (local dev, tests, unconfigured deploys).
+SENTRY_DSN = env("SENTRY_DSN", default="")
+if SENTRY_DSN:
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        integrations=[DjangoIntegration()],
+        # Personal data stays off: no user IPs, cookies or request bodies.
+        send_default_pii=False,
+    )
 
 
 # Your stuff...
