@@ -10,6 +10,7 @@ from django.views.generic import TemplateView
 from .api import api
 from .errors import unknown_api_path
 from .health import health
+from .health import redis_health
 
 urlpatterns = [
     path("", TemplateView.as_view(template_name="pages/home.html"), name="home"),
@@ -27,6 +28,7 @@ urlpatterns = [
 urlpatterns += [
     # API base url
     path("api/health/", health),
+    path("api/health/redis/", redis_health),
     # 404 while MEMBERSHIP_ENABLED is off (apps.members.middleware).
     path("api/auth/", include("allauth.headless.urls")),
     path("api/v1/", api.urls),

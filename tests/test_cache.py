@@ -47,3 +47,10 @@ def test_public_reads_do_not_need_redis(client, redis_down):
         content_type="application/json",
     )
     assert calculation.status_code == HTTPStatus.OK, calculation.content
+
+
+def test_redis_health_reports_an_outage(client, redis_down):
+    response = client.get("/api/health/redis/")
+
+    assert response.status_code == HTTPStatus.SERVICE_UNAVAILABLE
+    assert response.json() == {"status": "error"}
