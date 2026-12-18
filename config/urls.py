@@ -29,6 +29,8 @@ urlpatterns += [
     # API base url
     path("api/health/", health),
     path("api/health/redis/", redis_health),
+    # 404 while MEMBERSHIP_ENABLED is off (apps.members.middleware).
+    path("api/auth/", include("allauth.headless.urls")),
     path("api/v1/", api.urls),
     # Only with a trailing slash, so that APPEND_SLASH keeps working.
     re_path(r"^api/v1/(?:.*/)?$", unknown_api_path),
