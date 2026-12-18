@@ -1,0 +1,6 @@
+{% autoescape off %}GTİP Tarife Bilgi doğrulama kodunuz: {{ code }}
+
+Kodu, istendiği ekrana girin. Kod 15 dakika geçerlidir.
+
+Bu işlemi siz başlatmadıysanız bu e-postayı yok sayabilirsiniz.
+{% endautoescape %}

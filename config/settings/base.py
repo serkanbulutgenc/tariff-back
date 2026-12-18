@@ -90,6 +90,10 @@ THIRD_PARTY_APPS = [
     "corsheaders",
     "treebeard",
     "ninja",
+    # No allauth.mfa, social providers or usersessions (device list).
+    "allauth",
+    "allauth.account",
+    "allauth.headless",
 ]
 
 LOCAL_APPS = [
@@ -108,6 +112,7 @@ MIGRATION_MODULES = {"sites": "tariff_code.contrib.sites.migrations"}
 # https://docs.djangoproject.com/en/dev/ref/settings/#authentication-backends
 AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
+    "allauth.account.auth_backends.AuthenticationBackend",
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#auth-user-model
 # https://docs.djangoproject.com/en/dev/ref/settings/#login-redirect-url
@@ -128,9 +133,12 @@ AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
     },
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 10},
+    },
+    {"NAME": "apps.members.passwords.MaximumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
-    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
 # MIDDLEWARE
@@ -138,6 +146,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://docs.djangoproject.com/en/dev/ref/settings/#middleware
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "apps.members.middleware.MembershipMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -147,6 +156,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
 ]
 
 # STATIC
@@ -224,6 +234,14 @@ EMAIL_BACKEND = env(
 )
 # https://docs.djangoproject.com/en/dev/ref/settings/#email-timeout
 EMAIL_TIMEOUT = 5
+EMAIL_HOST = env("EMAIL_HOST", default="localhost")
+EMAIL_PORT = env.int("EMAIL_PORT", default=25)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+DEFAULT_FROM_EMAIL = env(
+    "DEFAULT_FROM_EMAIL",
+    default="GTİP Tarife Bilgi <noreply@example.com>",
+)
 
 # ADMIN
 # ------------------------------------------------------------------------------
@@ -322,6 +340,40 @@ CELERY_TASK_SEND_SENT_EVENT = True
 CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 # django-allauth
 # ------------------------------------------------------------------------------
+# Off: nothing under /api/auth/ or /api/v1/me/ exists. Production stays off
+# until membership goes live.
+MEMBERSHIP_ENABLED = env.bool("MEMBERSHIP_ENABLED", default=False)
+# E-mail and password only; there is no username.
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*"]
+ACCOUNT_ADAPTER = "apps.members.adapter.AccountAdapter"
+ACCOUNT_SIGNUP_FORM_CLASS = "apps.members.forms.SignupForm"
+# A 6-digit code instead of a link: 15 minutes, 3 attempts.
+ACCOUNT_EMAIL_VERIFICATION = "mandatory"
+ACCOUNT_EMAIL_VERIFICATION_BY_CODE_ENABLED = True
+ACCOUNT_EMAIL_VERIFICATION_BY_CODE_FORMAT = {
+    "length": 6,
+    "numeric": True,
+    "dashed": False,
+}
+ACCOUNT_EMAIL_VERIFICATION_BY_CODE_TIMEOUT = 15 * 60
+ACCOUNT_EMAIL_VERIFICATION_BY_CODE_MAX_ATTEMPTS = 3
+ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_RESEND = True
+ACCOUNT_EMAIL_SUBJECT_PREFIX = "GTİP Tarife Bilgi: "
+# Merged into allauth's defaults.
+ACCOUNT_RATE_LIMITS = {"signup": "5/h/ip"}
+# Caddy is the only proxy, and Django must stay reachable only through it.
+ALLAUTH_TRUSTED_PROXY_COUNT = 1
+# Cookie-less clients only: the site (and later mobile) sends X-Session-Token.
+HEADLESS_ONLY = True
+HEADLESS_CLIENTS = ("app",)
+HEADLESS_TOKEN_STRATEGY = "apps.members.tokens.SlidingSessionTokenStrategy"  # noqa: S105
+
+# SESSIONS
+# ------------------------------------------------------------------------------
+# The database is the source; the cache is in front of it.
+SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
+SESSION_COOKIE_AGE = 30 * 24 * 60 * 60
 
 
 # Your stuff...
