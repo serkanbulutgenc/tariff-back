@@ -46,6 +46,31 @@ class Favorite(SavedCode):
         ]
 
 
+class RecentVisit(SavedCode):
+    """A Son Ziyaret; ``saved_at`` is when the Kod was last opened."""
+
+    member = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="recent_visits",
+    )
+
+    class Meta:
+        ordering = ["-saved_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["member", "code"],
+                name="me_unique_recent_per_member",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["member", "-saved_at", "-id"],
+                name="me_recent_newest_first",
+            ),
+        ]
+
+
 class CodeList(models.Model):
     """A Liste: named and ordered by its Üye. The API knows it by ``public_id``."""
 
