@@ -546,6 +546,27 @@
         "title": "RateGroup",
         "type": "object"
       },
+      "RecentIn": {
+        "description": "Kods just opened, newest first.",
+        "properties": {
+          "codes": {
+            "items": {
+              "pattern": "^[0-9]{1,12}$",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Codes",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "codes"
+        ],
+        "title": "RecentIn",
+        "type": "object"
+      },
       "Record": {
         "description": "A saved Kod. If not ``found``, ``name`` is a snapshot and ``level`` is absent.",
         "properties": {
@@ -1035,6 +1056,165 @@
           }
         ],
         "summary": "Add Favorite",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/recent/": {
+      "delete": {
+        "description": "Forget every Son Ziyaret. Clearing twice is fine.",
+        "operationId": "clear_recent",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Clear Recent",
+        "tags": [
+          "me"
+        ]
+      },
+      "get": {
+        "description": "Newest visit first. A page past the end is empty.",
+        "operationId": "list_recent",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 100000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordPage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "List Recent",
+        "tags": [
+          "me"
+        ]
+      },
+      "post": {
+        "description": "Move the Kods to the front, keeping the newest 50.\n\nOne visit and the merge of a browser's list at login are the same request, so\na Kod the current edition does not have is passed over; only a request with\nnone that it has is ``node_not_found``.",
+        "operationId": "record_recent",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Record Recent",
         "tags": [
           "me"
         ]

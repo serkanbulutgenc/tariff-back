@@ -12,6 +12,7 @@ from apps.tariff.schemas import ErrorOut
 
 from .auth import XSessionToken
 from .models import Favorite
+from .recent import router as recent_router
 from .records import MAX_PAGE
 from .records import coded_node
 from .records import limit_reached
@@ -27,6 +28,7 @@ FAVORITE_LIMIT = 200
 FAVORITES = "favorites"
 
 router = Router(auth=XSessionToken(), tags=["me"])
+router.add_router("recent/", recent_router)
 
 
 @router.get(
