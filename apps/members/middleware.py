@@ -14,7 +14,9 @@ logger = logging.getLogger(__name__)
 
 # Everything membership adds to the API lives under these.
 AUTH_PREFIX = "/api/auth/"
-_PREFIXES = (AUTH_PREFIX, "/api/v1/me/")
+# The Üye's own data: no cache may keep any answer, errors included.
+ME_PREFIX = "/api/v1/me/"
+_PREFIXES = (AUTH_PREFIX, ME_PREFIX)
 
 
 class MembershipMiddleware:
@@ -31,6 +33,8 @@ class MembershipMiddleware:
         if not settings.MEMBERSHIP_ENABLED and f"{path}/".startswith(_PREFIXES):
             return unknown_api_path(request)
         response = self.get_response(request)
+        if path.startswith(ME_PREFIX):
+            response["Cache-Control"] = "private, no-store"
         if response.status_code == HTTPStatus.TOO_MANY_REQUESTS and path.startswith(
             AUTH_PREFIX,
         ):

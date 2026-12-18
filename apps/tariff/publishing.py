@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.utils import timezone
 
+from apps.me.records import refresh_names
 from apps.search.index import build_index
 from apps.search.index import switch_alias
 
@@ -26,6 +27,7 @@ def publish_edition(year: int) -> Edition:
     edition.is_current = True
     edition.published_at = timezone.now()
     edition.save(update_fields=["is_current", "published_at"])
+    refresh_names(edition)
     # Last, so that a failure rolls the database back.
     switch_alias(index)
     return edition

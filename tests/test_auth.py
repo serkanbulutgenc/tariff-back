@@ -101,12 +101,14 @@ def error_codes(response):
         "/api/v1/me",
         "/api/v1/me/",
         "/api/v1/me/favorites/",
+        "/api/v1/me/favorites/0101/",
     ],
 )
 def test_membership_off_answers_404(client, settings, path):
     settings.MEMBERSHIP_ENABLED = False
 
-    for response in (client.get(path), client.post(path, {}, "application/json")):
+    for method in ("get", "post", "put", "delete"):
+        response = getattr(client, method)(path)
         assert response.status_code == HTTPStatus.NOT_FOUND
         assert response.json()["code"] == "not_found"
     assert not mail.outbox
