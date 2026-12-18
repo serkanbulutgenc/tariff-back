@@ -360,6 +360,17 @@ ACCOUNT_EMAIL_VERIFICATION_BY_CODE_TIMEOUT = 15 * 60
 ACCOUNT_EMAIL_VERIFICATION_BY_CODE_MAX_ATTEMPTS = 3
 ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_RESEND = True
 ACCOUNT_EMAIL_SUBJECT_PREFIX = "GTİP Tarife Bilgi: "
+# Password reset by the same kind of code. It logs nobody in, and the new
+# password ends every Oturum.
+ACCOUNT_PASSWORD_RESET_BY_CODE_ENABLED = True
+ACCOUNT_PASSWORD_RESET_BY_CODE_CODE_FORMAT = ACCOUNT_EMAIL_VERIFICATION_BY_CODE_FORMAT
+ACCOUNT_PASSWORD_RESET_BY_CODE_TIMEOUT = 15 * 60
+ACCOUNT_PASSWORD_RESET_BY_CODE_MAX_ATTEMPTS = 3
+# One address per Hesap: the new one replaces the old once its code is entered.
+ACCOUNT_CHANGE_EMAIL = True
+# Changing the address asks for the password; allauth's mailed code is no way in.
+ACCOUNT_REAUTHENTICATION_REQUIRED = True
+ACCOUNT_REAUTHENTICATION_METHODS = ("password",)
 # Merged into allauth's defaults.
 ACCOUNT_RATE_LIMITS = {"signup": "5/h/ip"}
 # Caddy is the only proxy, and Django must stay reachable only through it.
@@ -367,6 +378,8 @@ ALLAUTH_TRUSTED_PROXY_COUNT = 1
 # Cookie-less clients only: the site (and later mobile) sends X-Session-Token.
 HEADLESS_ONLY = True
 HEADLESS_CLIENTS = ("app",)
+# allauth builds this before the mail to an unregistered address; no mail has it.
+HEADLESS_FRONTEND_URLS = {"account_signup": "/kayit"}
 HEADLESS_TOKEN_STRATEGY = "apps.members.tokens.SlidingSessionTokenStrategy"  # noqa: S105
 
 # SESSIONS

@@ -7,6 +7,8 @@ from django.urls import re_path
 from django.views import defaults as default_views
 from django.views.generic import TemplateView
 
+from apps.members.views import reset_password
+
 from .api import api
 from .errors import unknown_api_path
 from .health import health
@@ -30,6 +32,8 @@ urlpatterns += [
     path("api/health/", health),
     path("api/health/redis/", redis_health),
     # 404 while MEMBERSHIP_ENABLED is off (apps.members.middleware).
+    # Ahead of allauth's own, which it replaces.
+    path("api/auth/app/v1/auth/password/reset", reset_password),
     path("api/auth/", include("allauth.headless.urls")),
     path("api/v1/", api.urls),
     # Only with a trailing slash, so that APPEND_SLASH keeps working.
