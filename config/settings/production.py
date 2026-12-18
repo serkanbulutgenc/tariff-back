@@ -28,9 +28,12 @@ CACHES = {
         "LOCATION": REDIS_URL,
         "OPTIONS": {
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
-            # Mimicking memcache behavior.
-            # https://github.com/jazzband/django-redis#memcached-exceptions-behavior
-            "IGNORE_EXCEPTIONS": True,
+            # Errors are raised: ignoring them would silently switch off rate
+            # limits. Public reads do not use the cache.
+            "IGNORE_EXCEPTIONS": False,
+            # Seconds, so a hung Redis cannot hold a worker.
+            "SOCKET_CONNECT_TIMEOUT": 2,
+            "SOCKET_TIMEOUT": 2,
         },
     },
 }

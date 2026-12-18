@@ -15,6 +15,8 @@ services:
         condition: service_started
       elasticsearch:
         condition: service_healthy
+      redis:
+        condition: service_started
     volumes:
       - .:/app:z
     env_file:
@@ -53,3 +55,11 @@ services:
       interval: 10s
       timeout: 10s
       retries: 30
+
+  # Django's cache only: not published on the host and not written to disk.
+  redis:
+    image: redis:8
+    container_name: tariff_code_local_redis
+    mem_limit: 128m
+    command: [redis-server, --save, '', --appendonly, 'no',
+              --maxmemory, 64mb, --maxmemory-policy, allkeys-lru]

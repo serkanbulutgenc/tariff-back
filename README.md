@@ -49,11 +49,11 @@ Moved to [Live reloading and SASS compilation](https://cookiecutter-django.readt
 
     docker compose -f docker-compose.local.yml up
 
-This starts Django, PostgreSQL and a single-node Elasticsearch. Run the tests inside it:
+This starts Django, PostgreSQL, Redis and a single-node Elasticsearch. Run the tests inside it:
 
     docker compose -f docker-compose.local.yml run --rm django pytest
 
-Celery settings are kept but dormant: no Redis, worker, beat or Flower runs. Local emails are printed to the console.
+Redis is only Django's cache. Celery settings are kept but dormant: no worker, beat or Flower runs. Local emails are printed to the console.
 
 The API lives under `/api/v1/`. The OpenAPI schema (`/api/v1/openapi.json`) is public; the interactive docs (`/api/v1/docs`) require a staff login.
 
