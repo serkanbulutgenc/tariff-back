@@ -1,3 +1,5 @@
+import uuid
+
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
@@ -65,5 +67,45 @@ class RecentVisit(SavedCode):
             models.Index(
                 fields=["member", "-saved_at", "-id"],
                 name="me_recent_newest_first",
+            ),
+        ]
+
+
+class CodeList(models.Model):
+    """A Liste: named and ordered by its Üye. The API knows it by ``public_id``."""
+
+    public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    member = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="code_lists",
+    )
+    name = models.CharField(max_length=100)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self):
+        return self.name
+
+
+class ListEntry(SavedCode):
+    """A Kod in a Liste. ``position`` counts from 0 without gaps."""
+
+    code_list = models.ForeignKey(
+        CodeList,
+        on_delete=models.CASCADE,
+        related_name="entries",
+    )
+    note = models.CharField(max_length=200, blank=True)
+    position = models.PositiveSmallIntegerField()
+
+    class Meta:
+        ordering = ["position", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["code_list", "code"],
+                name="me_unique_entry_per_list",
             ),
         ]
