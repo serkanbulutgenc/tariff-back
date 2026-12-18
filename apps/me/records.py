@@ -51,6 +51,8 @@ def records_of(edition: Edition, rows: Iterable[SavedCode]) -> list[dict]:
         }
         if node:
             record["level"] = node.level
+        if note := getattr(row, "note", ""):
+            record["note"] = note
         records.append(record)
     return records
 

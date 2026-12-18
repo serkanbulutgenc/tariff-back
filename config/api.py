@@ -4,6 +4,7 @@ from ninja import NinjaAPI
 from ninja import Swagger
 
 from apps.me.api import router as me_router
+from apps.me.lists import router as lists_router
 from apps.me.openapi import without_membership
 from apps.search.api import router as search_router
 from apps.tariff.api import router as tariff_router
@@ -39,3 +40,4 @@ register_error_handlers(api)
 api.add_router("", tariff_router)
 api.add_router("", search_router)
 api.add_router("me/", me_router)
+api.add_router("me/", lists_router)
