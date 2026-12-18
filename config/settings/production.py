@@ -1,6 +1,7 @@
 # ruff: noqa: E501
 import sentry_sdk
-from sentry_sdk.integrations.django import DjangoIntegration
+
+from config.sentry import sentry_options
 
 from .base import *  # noqa: F403
 from .base import DATABASES
@@ -116,24 +117,18 @@ ANYMAIL = {}
 # https://docs.djangoproject.com/en/dev/ref/settings/#logging
 # See https://docs.djangoproject.com/en/dev/topics/logging for
 # more details on how to customize your logging configuration.
-# A sample logging configuration. The only tangible logging
-# performed by this configuration is to send an email to
-# the site admins on every HTTP 500 error when DEBUG=False.
+# No access log, and no e-mailing of errors: Django's report carries the request's
+# IP, cookies and body. Errors go to Sentry, scrubbed.
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "filters": {"require_debug_false": {"()": "django.utils.log.RequireDebugFalse"}},
     "formatters": {
         "verbose": {
+            "class": "config.redaction.RedactingFormatter",
             "format": "%(levelname)s %(asctime)s %(module)s %(process)d %(thread)d %(message)s",
         },
     },
     "handlers": {
-        "mail_admins": {
-            "level": "ERROR",
-            "filters": ["require_debug_false"],
-            "class": "django.utils.log.AdminEmailHandler",
-        },
         "console": {
             "level": "DEBUG",
             "class": "logging.StreamHandler",
@@ -142,15 +137,16 @@ LOGGING = {
     },
     "root": {"level": "INFO", "handlers": ["console"]},
     "loggers": {
-        "django.request": {
-            "handlers": ["mail_admins"],
-            "level": "ERROR",
-            "propagate": True,
-        },
-        "django.security.DisallowedHost": {
-            "level": "ERROR",
-            "handlers": ["console", "mail_admins"],
-            "propagate": True,
+        # Drops Django's default handlers, one of which e-mails the admins.
+        "django": {"handlers": [], "level": "INFO", "propagate": True},
+        # 4xx warnings would log every mistyped path.
+        "django.request": {"level": "ERROR"},
+        "django.security.DisallowedHost": {"level": "ERROR"},
+        # Gunicorn's own handler would bypass the masking.
+        "gunicorn.error": {
+            "level": "INFO",
+            "handlers": ["console"],
+            "propagate": False,
         },
     },
 }
@@ -160,12 +156,7 @@ LOGGING = {
 # Empty or unset SENTRY_DSN disables Sentry (local dev, tests, unconfigured deploys).
 SENTRY_DSN = env("SENTRY_DSN", default="")
 if SENTRY_DSN:
-    sentry_sdk.init(
-        dsn=SENTRY_DSN,
-        integrations=[DjangoIntegration()],
-        # Personal data stays off: no user IPs, cookies or request bodies.
-        send_default_pii=False,
-    )
+    sentry_sdk.init(**sentry_options(SENTRY_DSN))
 
 
 # Your stuff...
