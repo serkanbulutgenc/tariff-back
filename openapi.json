@@ -546,6 +546,106 @@
         "title": "RateGroup",
         "type": "object"
       },
+      "Record": {
+        "description": "A saved Kod. If not ``found``, ``name`` is a snapshot and ``level`` is absent.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "found": {
+            "title": "Found",
+            "type": "boolean"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "chapter",
+                  "heading",
+                  "subheading",
+                  "gtip"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "saved_at": {
+            "format": "date-time",
+            "title": "Saved At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "saved_at",
+          "name",
+          "found"
+        ],
+        "title": "Record",
+        "type": "object"
+      },
+      "RecordPage": {
+        "description": "One page of a collection; ``count`` and ``missing_count`` span all pages.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "edition": {
+            "title": "Edition",
+            "type": "integer"
+          },
+          "missing_count": {
+            "title": "Missing Count",
+            "type": "integer"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/Record"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "edition",
+          "count",
+          "page",
+          "page_size",
+          "missing_count",
+          "results"
+        ],
+        "title": "RecordPage",
+        "type": "object"
+      },
       "SearchOut": {
         "properties": {
           "count": {
@@ -687,6 +787,13 @@
         "title": "SectionSummary",
         "type": "object"
       }
+    },
+    "securitySchemes": {
+      "XSessionToken": {
+        "in": "header",
+        "name": "X-Session-Token",
+        "type": "apiKey"
+      }
     }
   },
   "info": {
@@ -753,6 +860,184 @@
           }
         },
         "summary": "Calculate Taxes"
+      }
+    },
+    "/api/v1/me/favorites/": {
+      "get": {
+        "description": "Newest first. A page past the end is empty.",
+        "operationId": "list_favorites",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 100000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordPage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "List Favorites",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/favorites/{code}/": {
+      "delete": {
+        "description": "Also for a Kod no edition has any more. Removing twice is fine.",
+        "operationId": "remove_favorite",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Remove Favorite",
+        "tags": [
+          "me"
+        ]
+      },
+      "put": {
+        "description": "Idempotent: a Kod that is already a Favori keeps its place.",
+        "operationId": "add_favorite",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Add Favorite",
+        "tags": [
+          "me"
+        ]
       }
     },
     "/api/v1/meta/": {

@@ -1,7 +1,10 @@
+from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from ninja import NinjaAPI
 from ninja import Swagger
 
+from apps.me.api import router as me_router
+from apps.me.openapi import without_membership
 from apps.search.api import router as search_router
 from apps.tariff.api import router as tariff_router
 
@@ -19,7 +22,14 @@ class StaffSwagger(Swagger):
         return view(request, api, **kwargs)
 
 
-api = NinjaAPI(
+class Api(NinjaAPI):
+    def get_openapi_schema(self, **kwargs):
+        """While membership is off, the public schema does not mention it."""
+        schema = super().get_openapi_schema(**kwargs)
+        return schema if settings.MEMBERSHIP_ENABLED else without_membership(schema)
+
+
+api = Api(
     title="GTİP Tarife Bilgi API",
     version="1.0.0",
     urls_namespace="api",
@@ -28,3 +38,4 @@ api = NinjaAPI(
 register_error_handlers(api)
 api.add_router("", tariff_router)
 api.add_router("", search_router)
+api.add_router("me/", me_router)

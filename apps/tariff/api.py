@@ -41,7 +41,7 @@ MAX_INDEX_PAGE = 100_000
 router = Router()
 
 
-def _current_edition() -> Edition:
+def current_edition() -> Edition:
     edition = Edition.objects.filter(is_current=True).first()
     if edition is None:
         raise ApiError(
@@ -73,7 +73,7 @@ def _not_modified(
     operation_id="list_sections",
 )
 def list_sections(request: HttpRequest, response: HttpResponse):
-    edition = _current_edition()
+    edition = current_edition()
     cached = _not_modified(request, response, edition)
     if cached:
         return cached
@@ -94,7 +94,7 @@ def list_sections(request: HttpRequest, response: HttpResponse):
     operation_id="get_section",
 )
 def get_section(request: HttpRequest, response: HttpResponse, no: int):
-    edition = _current_edition()
+    edition = current_edition()
     section = (
         edition.nodes.filter(section_no=no).first()
         if 0 < no <= MAX_SECTION_NO
@@ -126,7 +126,7 @@ def list_node_index(
     page_size: int = Query(INDEX_PAGE_SIZE, ge=1, le=INDEX_PAGE_SIZE),
 ):
     """Every coded node, in code order. A page past the end is empty."""
-    edition = _current_edition()
+    edition = current_edition()
     cached = _not_modified(request, response, edition)
     if cached:
         return cached
@@ -154,7 +154,7 @@ def list_node_index(
     exclude_unset=True,
 )
 def get_node(request: HttpRequest, response: HttpResponse, code: str):
-    edition = _current_edition()
+    edition = current_edition()
     node = edition.nodes.filter(code=code).first() if code.isdigit() else None
     if node is None:
         raise ApiError(HTTPStatus.NOT_FOUND, "node_not_found", "Kod bulunamadı.")
@@ -181,7 +181,7 @@ def get_node(request: HttpRequest, response: HttpResponse, code: str):
     operation_id="get_meta",
 )
 def get_meta(request: HttpRequest, response: HttpResponse):
-    edition = _current_edition()
+    edition = current_edition()
     body = {
         "edition": edition.year,
         "disclaimer": settings.DISCLAIMER,
@@ -205,7 +205,7 @@ def get_meta(request: HttpRequest, response: HttpResponse):
     operation_id="calculate_taxes",
 )
 def calculate_taxes(request: HttpRequest, payload: CalculationIn):
-    edition = _current_edition()
+    edition = current_edition()
     cif = parse_cif(payload.cif)
     kdv_rate = parse_kdv_rate(payload.kdv_rate)
     igv_rate = parse_igv_rate(payload.igv_rate)

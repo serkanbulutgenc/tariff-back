@@ -98,6 +98,7 @@ THIRD_PARTY_APPS = [
 
 LOCAL_APPS = [
     "apps.tariff",
+    "apps.me",
     "apps.members",
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps

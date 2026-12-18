@@ -10,6 +10,7 @@ from django.http import Http404
 from django.http import HttpRequest
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+from ninja.errors import AuthenticationError
 from ninja.errors import HttpError
 from ninja.errors import ValidationError
 
@@ -20,11 +21,18 @@ logger = logging.getLogger(__name__)
 
 
 class ApiError(Exception):
-    def __init__(self, status: int, code: str, message: str):
+    def __init__(
+        self,
+        status: int,
+        code: str,
+        message: str,
+        details: list | None = None,
+    ):
         super().__init__(message)
         self.status = status
         self.code = code
         self.message = message
+        self.details = details
 
 
 def _body(code: str, message: str, details: list | None = None) -> dict:
@@ -46,7 +54,16 @@ def register_error_handlers(api: NinjaAPI) -> None:
 
     @api.exception_handler(ApiError)
     def api_error(request, exc):
-        return respond(request, exc.status, exc.code, exc.message)
+        return respond(request, exc.status, exc.code, exc.message, exc.details)
+
+    @api.exception_handler(AuthenticationError)
+    def not_authenticated(request, exc):
+        return respond(
+            request,
+            HTTPStatus.UNAUTHORIZED,
+            "not_authenticated",
+            "Oturum açmanız gerekiyor.",
+        )
 
     @api.exception_handler(ValidationError)
     def validation_error(request, exc):

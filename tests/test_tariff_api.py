@@ -183,7 +183,9 @@ def test_conditional_requests(client, published, url):
     assert client.get(url, headers={"if-none-match": etag}).status_code == HTTPStatus.OK
 
 
-def test_openapi_snapshot_is_current():
+def test_openapi_snapshot_is_current(settings):
+    # The snapshot describes the whole contract, membership included.
+    settings.MEMBERSHIP_ENABLED = True
     snapshot = json.loads((ROOT / "openapi.json").read_text())
 
     assert snapshot == json.loads(json.dumps(api.get_openapi_schema())), (
