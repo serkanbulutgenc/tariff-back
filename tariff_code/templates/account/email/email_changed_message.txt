@@ -1,0 +1,4 @@
+{% autoescape off %}GTİP Tarife Bilgi hesabınızın e-posta adresi {{ to_email }} olarak değiştirildi. Bu adrese artık e-posta gönderilmeyecek.
+
+Bu değişikliği siz yapmadıysanız hesabınız başkasının eline geçmiş olabilir; site yöneticisine başvurun.
+{% endautoescape %}
