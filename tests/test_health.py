@@ -14,6 +14,14 @@ def test_healthy(client):
     assert response.json() == {"status": "ok"}
 
 
+def test_redis_healthy(client):
+    # The test settings name no cache, so this is Django's in-memory one.
+    response = client.get("/api/health/redis/")
+
+    assert response.status_code == HTTPStatus.OK
+    assert response.json() == {"status": "ok"}
+
+
 def test_database_down(client, monkeypatch):
     def fail():
         raise OperationalError
