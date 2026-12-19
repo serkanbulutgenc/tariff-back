@@ -70,6 +70,26 @@ class SavedListPage(Schema):
     results: list[SavedList]
 
 
+class PasswordIn(Schema):
+    password: str = Field(min_length=1, max_length=128)
+
+
+class ExportedList(Schema):
+    name: str
+    created_at: datetime
+    # In the Üye's order, each with its note if it has one.
+    entries: list[Record]
+
+
+class AccountExport(Schema):
+    exported_at: datetime
+    email: str
+    joined_at: datetime
+    favorites: list[Record]
+    lists: list[ExportedList]
+    recent: list[Record]
+
+
 class SavedListIn(Schema):
     name: ListName
 

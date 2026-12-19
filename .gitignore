@@ -276,3 +276,6 @@ tariff_code/media/
 .env
 .envs/*
 !.envs/.local/
+
+# The local deletion ledger.
+/ledger/

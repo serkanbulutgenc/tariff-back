@@ -79,6 +79,9 @@ COPY --from=python-build-stage --chown=django:django ${APP_HOME} ${APP_HOME}
 # explicitly create the media folder and make django its owner (nginx serves it, django writes uploads)
 RUN mkdir -p ${APP_HOME}/tariff_code/media \
   && chown django:django ${APP_HOME}/tariff_code/media
+# The deletion ledger's volume takes its owner from this directory.
+RUN mkdir -p ${APP_HOME}/ledger \
+  && chown django:django ${APP_HOME}/ledger
 
 # make django owner of the WORKDIR directory as well.
 RUN chown django:django ${APP_HOME}

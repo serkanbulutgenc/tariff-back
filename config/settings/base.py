@@ -345,6 +345,12 @@ CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 # Off: nothing under /api/auth/ or /api/v1/me/ exists. Production stays off
 # until membership goes live.
 MEMBERSHIP_ENABLED = env.bool("MEMBERSHIP_ENABLED", default=False)
+# Which Hesaps were deleted, for after a restore. On a volume of its own, so that
+# it is not lost with the database (apps.members.ledger).
+DELETION_LEDGER = env.str(
+    "DELETION_LEDGER",
+    default=str(BASE_DIR / "ledger" / "deletions.log"),
+)
 # E-mail and password only; there is no username.
 ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*"]

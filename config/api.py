@@ -3,6 +3,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from ninja import NinjaAPI
 from ninja import Swagger
 
+from apps.me.account import router as account_router
 from apps.me.api import router as me_router
 from apps.me.lists import router as lists_router
 from apps.me.openapi import without_membership
@@ -41,3 +42,4 @@ api.add_router("", tariff_router)
 api.add_router("", search_router)
 api.add_router("me/", me_router)
 api.add_router("me/", lists_router)
+api.add_router("me/", account_router)

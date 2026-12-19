@@ -1,6 +1,55 @@
 {
   "components": {
     "schemas": {
+      "AccountExport": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "exported_at": {
+            "format": "date-time",
+            "title": "Exported At",
+            "type": "string"
+          },
+          "favorites": {
+            "items": {
+              "$ref": "#/components/schemas/Record"
+            },
+            "title": "Favorites",
+            "type": "array"
+          },
+          "joined_at": {
+            "format": "date-time",
+            "title": "Joined At",
+            "type": "string"
+          },
+          "lists": {
+            "items": {
+              "$ref": "#/components/schemas/ExportedList"
+            },
+            "title": "Lists",
+            "type": "array"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/Record"
+            },
+            "title": "Recent",
+            "type": "array"
+          }
+        },
+        "required": [
+          "exported_at",
+          "email",
+          "joined_at",
+          "favorites",
+          "lists",
+          "recent"
+        ],
+        "title": "AccountExport",
+        "type": "object"
+      },
       "Ancestor": {
         "description": "``section`` has ``no``; ``node`` has ``code`` and ``level``.",
         "properties": {
@@ -370,6 +419,33 @@
         "title": "ErrorOut",
         "type": "object"
       },
+      "ExportedList": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/Record"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "created_at",
+          "entries"
+        ],
+        "title": "ExportedList",
+        "type": "object"
+      },
       "Meta": {
         "properties": {
           "default_kdv_rate": {
@@ -518,6 +594,21 @@
           "code"
         ],
         "title": "NodeIndexEntry",
+        "type": "object"
+      },
+      "PasswordIn": {
+        "properties": {
+          "password": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "title": "PasswordIn",
         "type": "object"
       },
       "Rate": {
@@ -1021,6 +1112,165 @@
           }
         },
         "summary": "Calculate Taxes"
+      }
+    },
+    "/api/v1/me/delete/": {
+      "post": {
+        "description": "The Hesap, everything saved in it and every Oturum, at once and for good.",
+        "operationId": "delete_account",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Delete",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/export/": {
+      "post": {
+        "description": "Everything the Hesap holds, except its password hash and Oturum tokens.",
+        "operationId": "export_account",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountExport"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Export",
+        "tags": [
+          "me"
+        ]
       }
     },
     "/api/v1/me/favorites/": {
