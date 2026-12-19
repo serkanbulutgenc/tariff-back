@@ -17,6 +17,11 @@ def _media_storage(settings, tmp_path) -> None:
     settings.MEDIA_ROOT = str(tmp_path)
 
 
+@pytest.fixture(autouse=True)
+def _deletion_ledger(settings, tmp_path) -> None:
+    settings.DELETION_LEDGER = str(tmp_path / "ledger" / "deletions.log")
+
+
 @pytest.fixture
 def es() -> Iterator[Elasticsearch]:
     client = get_client()
