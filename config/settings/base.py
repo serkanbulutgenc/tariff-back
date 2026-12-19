@@ -7,6 +7,9 @@ from pathlib import Path
 
 import environ
 
+from config.mail import PRODUCT_NAME
+from config.mail import sender
+
 BASE_DIR = Path(__file__).resolve(strict=True).parent.parent.parent
 # tariff_code/
 APPS_DIR = BASE_DIR / "tariff_code"
@@ -240,10 +243,9 @@ EMAIL_HOST = env("EMAIL_HOST", default="localhost")
 EMAIL_PORT = env.int("EMAIL_PORT", default=25)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
-DEFAULT_FROM_EMAIL = env(
-    "DEFAULT_FROM_EMAIL",
-    default="GTİP Tarife Bilgi <noreply@example.com>",
-)
+# STARTTLS; a real provider needs it, the local mail catcher cannot do it.
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=False)
+DEFAULT_FROM_EMAIL = sender(env("DEFAULT_FROM_EMAIL", default=""))
 
 # ADMIN
 # ------------------------------------------------------------------------------
@@ -367,7 +369,7 @@ ACCOUNT_EMAIL_VERIFICATION_BY_CODE_FORMAT = {
 ACCOUNT_EMAIL_VERIFICATION_BY_CODE_TIMEOUT = 15 * 60
 ACCOUNT_EMAIL_VERIFICATION_BY_CODE_MAX_ATTEMPTS = 3
 ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_RESEND = True
-ACCOUNT_EMAIL_SUBJECT_PREFIX = "GTİP Tarife Bilgi: "
+ACCOUNT_EMAIL_SUBJECT_PREFIX = f"{PRODUCT_NAME}: "
 # Password reset by the same kind of code. It logs nobody in, and the new
 # password ends every Oturum.
 ACCOUNT_PASSWORD_RESET_BY_CODE_ENABLED = True
