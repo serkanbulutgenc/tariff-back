@@ -36,10 +36,16 @@ def coded_node(edition: Edition, code: str) -> Node:
     return node
 
 
+def coded_nodes(nodes: QuerySet) -> QuerySet:
+    """Only rows with a Kod: a blank one is every Bölüm's and Gruplama Satırı's."""
+    return nodes.exclude(code="")
+
+
 def records_of(edition: Edition, rows: Iterable[SavedCode]) -> list[dict]:
     """Each row as the API shows it, against the current edition. Writes nothing."""
     rows = list(rows)
-    nodes = {n.code: n for n in edition.nodes.filter(code__in=[r.code for r in rows])}
+    found = coded_nodes(edition.nodes).filter(code__in=[r.code for r in rows])
+    nodes = {n.code: n for n in found}
     records = []
     for row in rows:
         node = nodes.get(row.code)
@@ -59,7 +65,8 @@ def records_of(edition: Edition, rows: Iterable[SavedCode]) -> list[dict]:
 
 def missing_count(edition: Edition, rows: QuerySet) -> int:
     """How many of the whole collection the current edition no longer has."""
-    return rows.exclude(Exists(edition.nodes.filter(code=OuterRef("code")))).count()
+    nodes = coded_nodes(edition.nodes).filter(code=OuterRef("code"))
+    return rows.exclude(Exists(nodes)).count()
 
 
 def page_of(edition: Edition, rows: QuerySet, page: int) -> dict:
@@ -89,7 +96,8 @@ def limit_reached(kind: str, limit: int, message: str) -> ApiError:
 
 def refresh_names(edition: Edition) -> None:
     """Take over the edition's names for the Kods it still has."""
-    nodes = Node.objects.filter(edition=edition, code=OuterRef("code"))
+    nodes = coded_nodes(Node.objects.filter(edition=edition))
+    nodes = nodes.filter(code=OuterRef("code"))
     for model in apps.get_models():
         if issubclass(model, SavedCode):
             model.objects.filter(Exists(nodes)).update(
