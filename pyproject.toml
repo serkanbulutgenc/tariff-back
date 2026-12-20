@@ -31,6 +31,8 @@ dependencies = [
   "flower==2.2.0",
   "gunicorn==27.0.1",
   "hiredis==3.5.0",
+  # kombu's Redis transport imports it and does not require it.
+  "packaging==26.4",
   "pillow==13.0.0",
   "psycopg[c]==3.3.10",
   "python-slugify==9.2.1",

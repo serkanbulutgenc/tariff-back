@@ -63,3 +63,21 @@ services:
     mem_limit: 128m
     command: [redis-server, --save, '', --appendonly, 'no',
               --maxmemory, 64mb, --maxmemory-policy, allkeys-lru]
+
+  # Long jobs (apps.jobs). Restarted on code changes.
+  celeryworker:
+    image: tariff_code_local_django
+    container_name: tariff_code_local_celeryworker
+    depends_on:
+      postgres:
+        condition: service_started
+      redis:
+        condition: service_started
+    volumes:
+      - .:/app:z
+    env_file:
+      - path: ./.envs/.local/.django
+        required: false
+      - path: ./.envs/.local/.postgres
+        required: false
+    command: /start-celeryworker
