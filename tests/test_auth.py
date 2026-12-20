@@ -165,8 +165,8 @@ def test_only_the_app_client_is_mounted(client):
     assert browser.status_code == HTTPStatus.NOT_FOUND
 
 
-def test_no_mfa_social_or_device_list_apps():
-    for name in ("allauth.mfa", "allauth.socialaccount", "allauth.usersessions"):
+def test_no_social_or_device_list_apps():
+    for name in ("allauth.socialaccount", "allauth.usersessions"):
         assert not apps.is_installed(name)
 
 

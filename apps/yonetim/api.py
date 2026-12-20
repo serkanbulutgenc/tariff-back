@@ -1,0 +1,26 @@
+"""The management API. apps.yonetim.middleware decides who reaches it."""
+
+from http import HTTPStatus
+
+from django.http import HttpRequest
+from ninja import Router
+from ninja import Schema
+
+from apps.me.auth import XSessionToken
+from apps.tariff.schemas import ErrorOut
+
+router = Router(auth=XSessionToken(), tags=["yonetim"])
+
+
+class YoneticiOut(Schema):
+    email: str
+
+
+@router.get(
+    "oturum/",
+    response={HTTPStatus.OK: YoneticiOut, HTTPStatus.NOT_FOUND: ErrorOut},
+    operation_id="get_admin_session",
+)
+def admin_session(request: HttpRequest):
+    """Who the Yönetici is. 404 to everyone else."""
+    return {"email": request.auth.email}

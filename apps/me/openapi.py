@@ -1,4 +1,4 @@
-"""Take membership out of the OpenAPI schema, for while it is switched off."""
+"""Take switched-off parts out of the OpenAPI schema."""
 
 import json
 import re
@@ -6,14 +6,16 @@ import re
 _REFERENCE = re.compile(r'"#/components/schemas/([^"]+)"')
 
 
-def without_membership(schema):
-    """Without the /me/ paths, their authentication and the types only they use."""
-    prefix = f"{schema.path_prefix}me/"
+def without_paths(schema, hidden: list[str]):
+    """Without these paths, the types only they use and unused authentication."""
+    prefixes = tuple(f"{schema.path_prefix}{prefix}" for prefix in hidden)
     paths = schema["paths"]
-    for path in [p for p in paths if p.startswith(prefix)]:
+    for path in [p for p in paths if p.startswith(prefixes)]:
         del paths[path]
     components = schema["components"]
-    components.pop("securitySchemes", None)
+    operations = [op for path in paths.values() for op in path.values()]
+    if not any(op.get("security") for op in operations):
+        components.pop("securitySchemes", None)
     used: set[str] = set()
     found = set(_REFERENCE.findall(json.dumps(paths, default=str)))
     while found:

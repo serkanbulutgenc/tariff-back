@@ -1038,6 +1038,19 @@
         ],
         "title": "SectionSummary",
         "type": "object"
+      },
+      "YoneticiOut": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "YoneticiOut",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -2459,6 +2472,44 @@
           }
         },
         "summary": "Get Section"
+      }
+    },
+    "/api/v1/yonetim/oturum/": {
+      "get": {
+        "description": "Who the Yönetici is. 404 to everyone else.",
+        "operationId": "get_admin_session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/YoneticiOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Admin Session",
+        "tags": [
+          "yonetim"
+        ]
       }
     }
   },

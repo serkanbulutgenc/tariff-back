@@ -85,7 +85,7 @@ DJANGO_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     # "django.contrib.humanize", # Handy template tags
-    "django.contrib.admin",
+    "apps.yonetim.apps.AdminConfig",
     "django.forms",
 ]
 THIRD_PARTY_APPS = [
@@ -93,16 +93,18 @@ THIRD_PARTY_APPS = [
     "corsheaders",
     "treebeard",
     "ninja",
-    # No allauth.mfa, social providers or usersessions (device list).
+    # No social providers or usersessions (device list).
     "allauth",
     "allauth.account",
     "allauth.headless",
+    "allauth.mfa",
 ]
 
 LOCAL_APPS = [
     "apps.tariff",
     "apps.me",
     "apps.members",
+    "apps.yonetim",
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -152,6 +154,7 @@ AUTH_PASSWORD_VALIDATORS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "apps.members.middleware.MembershipMiddleware",
+    "apps.yonetim.middleware.YonetimMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -391,6 +394,18 @@ HEADLESS_CLIENTS = ("app",)
 # allauth builds this before the mail to an unregistered address; no mail has it.
 HEADLESS_FRONTEND_URLS = {"account_signup": "/kayit"}
 HEADLESS_TOKEN_STRATEGY = "apps.members.tokens.SlidingSessionTokenStrategy"  # noqa: S105
+
+# Yönetim
+# ------------------------------------------------------------------------------
+# Off: the management panel and its endpoints answer 404. Production stays off
+# until the panel goes live. It needs MEMBERSHIP_ENABLED to log in.
+ADMIN_PANEL_ENABLED = env.bool("ADMIN_PANEL_ENABLED", default=False)
+# Yönetici only: an authenticator app. Recovery is the staff_totp command, so no
+# recovery codes.
+MFA_SUPPORTED_TYPES = ["totp"]
+MFA_TOTP_ISSUER = PRODUCT_NAME
+# One 30-second step either way, for a phone whose clock is off.
+MFA_TOTP_TOLERANCE = 1
 
 # SESSIONS
 # ------------------------------------------------------------------------------
