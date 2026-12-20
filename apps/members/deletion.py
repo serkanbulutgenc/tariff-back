@@ -31,7 +31,7 @@ def record_deletion(sender, instance, **kwargs) -> None:
         ledger.append((instance.pk, timezone.now()))
 
 
-def _end_sessions(user_pk: int) -> None:
+def end_sessions(user_pk: int) -> None:
     """Every Oturum of the Hesap, from the database and from the cache."""
     # The engine's own store: deleting through it empties the cache too.
     store = import_module(settings.SESSION_ENGINE).SessionStore
@@ -43,7 +43,7 @@ def _end_sessions(user_pk: int) -> None:
 def delete_account(user) -> None:
     """Delete a Hesap; everything that belongs to it goes by cascade."""
     with transaction.atomic():
-        _end_sessions(user.pk)
+        end_sessions(user.pk)
         user.delete()
 
 

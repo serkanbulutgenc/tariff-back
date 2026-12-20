@@ -9,7 +9,10 @@ from ninja import Schema
 from apps.me.auth import XSessionToken
 from apps.tariff.schemas import ErrorOut
 
+from .uyeler import router as uyeler_router
+
 router = Router(auth=XSessionToken(), tags=["yonetim"])
+router.add_router("uyeler/", uyeler_router)
 
 
 class YoneticiOut(Schema):
