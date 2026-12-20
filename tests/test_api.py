@@ -1,6 +1,8 @@
+import time
 from http import HTTPStatus
 
 import pytest
+from allauth.mfa.totp.internal import auth as totp_auth
 from django.urls import reverse
 
 from tests.factories import UserFactory
@@ -32,9 +34,13 @@ def test_docs_redirect_non_staff_to_admin_login(client, logged_in):
 @pytest.mark.django_db
 def test_staff_can_log_in_and_read_docs(client):
     user = UserFactory.create(staff=True)
+    secret = totp_auth.generate_totp_secret()
+    totp_auth.TOTP.activate(user, secret)
+    counter = int(time.time()) // 30
+    code = totp_auth.format_hotp_value(totp_auth.hotp_value(secret, counter))
     client.post(
         reverse("admin:login"),
-        {"username": user.username, "password": "password"},
+        {"username": user.username, "password": "password", "code": code},
     )
 
     response = client.get(DOCS_URL)

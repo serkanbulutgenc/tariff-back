@@ -184,8 +184,9 @@ def test_conditional_requests(client, published, url):
 
 
 def test_openapi_snapshot_is_current(settings):
-    # The snapshot describes the whole contract, membership included.
+    # The snapshot describes the whole contract, what is switched off included.
     settings.MEMBERSHIP_ENABLED = True
+    settings.ADMIN_PANEL_ENABLED = True
     snapshot = json.loads((ROOT / "openapi.json").read_text())
 
     assert snapshot == json.loads(json.dumps(api.get_openapi_schema())), (
