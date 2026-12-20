@@ -446,6 +446,31 @@
         "title": "ExportedList",
         "type": "object"
       },
+      "LinkedCode": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "LinkedCode",
+        "type": "object"
+      },
       "Meta": {
         "properties": {
           "default_kdv_rate": {
@@ -1136,6 +1161,278 @@
           }
         },
         "title": "UyeSearch",
+        "type": "object"
+      },
+      "YaziCreateIn": {
+        "properties": {
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "YaziCreateIn",
+        "type": "object"
+      },
+      "YaziIn": {
+        "description": "The whole working copy.",
+        "properties": {
+          "body": {
+            "default": "",
+            "maxLength": 200000,
+            "minLength": 0,
+            "title": "Body",
+            "type": "string"
+          },
+          "codes": {
+            "default": [],
+            "items": {
+              "maxLength": 20,
+              "minLength": 0,
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Codes",
+            "type": "array"
+          },
+          "cover_image": {
+            "default": "",
+            "maxLength": 500,
+            "minLength": 0,
+            "title": "Cover Image",
+            "type": "string"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 0,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "source_url": {
+            "default": "",
+            "maxLength": 1000,
+            "minLength": 0,
+            "title": "Source Url",
+            "type": "string"
+          },
+          "summary": {
+            "default": "",
+            "maxLength": 500,
+            "minLength": 0,
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "YaziIn",
+        "type": "object"
+      },
+      "YaziOut": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "codes": {
+            "items": {
+              "$ref": "#/components/schemas/LinkedCode"
+            },
+            "title": "Codes",
+            "type": "array"
+          },
+          "cover_image": {
+            "title": "Cover Image",
+            "type": "string"
+          },
+          "has_changes": {
+            "title": "Has Changes",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "published": {
+            "title": "Published",
+            "type": "boolean"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "saved_at": {
+            "format": "date-time",
+            "title": "Saved At",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "published",
+          "has_changes",
+          "published_at",
+          "updated_at",
+          "saved_at",
+          "summary",
+          "body",
+          "cover_image",
+          "source_url",
+          "codes"
+        ],
+        "title": "YaziOut",
+        "type": "object"
+      },
+      "YaziPage": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/YaziSummary"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "page",
+          "page_size",
+          "results"
+        ],
+        "title": "YaziPage",
+        "type": "object"
+      },
+      "YaziSummary": {
+        "properties": {
+          "has_changes": {
+            "title": "Has Changes",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "published": {
+            "title": "Published",
+            "type": "boolean"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "saved_at": {
+            "format": "date-time",
+            "title": "Saved At",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "published",
+          "has_changes",
+          "published_at",
+          "updated_at",
+          "saved_at"
+        ],
+        "title": "YaziSummary",
         "type": "object"
       },
       "YoneticiOut": {
@@ -2842,6 +3139,439 @@
         "summary": "Enable",
         "tags": [
           "yonetim",
+          "yonetim"
+        ]
+      }
+    },
+    "/api/v1/yonetim/yazilar/": {
+      "get": {
+        "description": "Last saved first. A page past the end is empty.",
+        "operationId": "list_yazilar",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 100000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/YaziPage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "List Yazilar",
+        "tags": [
+          "yonetim"
+        ]
+      },
+      "post": {
+        "operationId": "create_yazi",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/YaziCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/YaziOut"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Create Yazi",
+        "tags": [
+          "yonetim"
+        ]
+      }
+    },
+    "/api/v1/yonetim/yazilar/{yazi_id}/": {
+      "delete": {
+        "operationId": "delete_yazi",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "yazi_id",
+            "required": true,
+            "schema": {
+              "maximum": 4611686018427387904,
+              "minimum": 1,
+              "title": "Yazi Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Delete Yazi",
+        "tags": [
+          "yonetim"
+        ]
+      },
+      "get": {
+        "operationId": "get_yazi",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "yazi_id",
+            "required": true,
+            "schema": {
+              "maximum": 4611686018427387904,
+              "minimum": 1,
+              "title": "Yazi Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/YaziOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Get Yazi",
+        "tags": [
+          "yonetim"
+        ]
+      },
+      "put": {
+        "description": "Autosave: the public sees nothing of it until the Yazı is published.",
+        "operationId": "save_yazi",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "yazi_id",
+            "required": true,
+            "schema": {
+              "maximum": 4611686018427387904,
+              "minimum": 1,
+              "title": "Yazi Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/YaziIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/YaziOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Save Yazi",
+        "tags": [
+          "yonetim"
+        ]
+      }
+    },
+    "/api/v1/yonetim/yazilar/{yazi_id}/publish/": {
+      "post": {
+        "description": "Save, then show it to the public: the first time, or as an update.",
+        "operationId": "publish_yazi",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "yazi_id",
+            "required": true,
+            "schema": {
+              "maximum": 4611686018427387904,
+              "minimum": 1,
+              "title": "Yazi Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/YaziIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/YaziOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Publish Yazi",
+        "tags": [
+          "yonetim"
+        ]
+      }
+    },
+    "/api/v1/yonetim/yazilar/{yazi_id}/unpublish/": {
+      "post": {
+        "description": "Idempotent. The working copy and the slug stay.",
+        "operationId": "unpublish_yazi",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "yazi_id",
+            "required": true,
+            "schema": {
+              "maximum": 4611686018427387904,
+              "minimum": 1,
+              "title": "Yazi Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/YaziOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Unpublish Yazi",
+        "tags": [
           "yonetim"
         ]
       }

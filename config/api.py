@@ -9,6 +9,7 @@ from apps.me.lists import router as lists_router
 from apps.me.openapi import without_paths
 from apps.search.api import router as search_router
 from apps.tariff.api import router as tariff_router
+from apps.yazi.api import router as yazi_router
 from apps.yonetim.api import router as yonetim_router
 
 from .errors import register_error_handlers
@@ -50,3 +51,4 @@ api.add_router("me/", me_router)
 api.add_router("me/", lists_router)
 api.add_router("me/", account_router)
 api.add_router("yonetim/", yonetim_router)
+api.add_router("yonetim/yazilar/", yazi_router)

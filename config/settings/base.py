@@ -83,6 +83,7 @@ DJANGO_APPS = [
     "django.contrib.sessions",
     "django.contrib.sites",
     "django.contrib.messages",
+    "django.contrib.postgres",
     "django.contrib.staticfiles",
     # "django.contrib.humanize", # Handy template tags
     "apps.yonetim.apps.AdminConfig",
@@ -106,6 +107,7 @@ LOCAL_APPS = [
     "apps.members",
     "apps.yonetim",
     "apps.jobs",
+    "apps.yazi",
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
