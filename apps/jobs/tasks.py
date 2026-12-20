@@ -18,6 +18,7 @@ from celery.exceptions import SoftTimeLimitExceeded
 from celery.exceptions import TimeLimitExceeded
 from celery.exceptions import WorkerLostError
 from celery.signals import task_failure
+from django.db import connection
 from django.db import transaction
 
 from .models import Job
@@ -52,6 +53,9 @@ def mark_failed(sender=None, exception=None, args=None, **_) -> None:
         error = TOO_LONG
     else:
         error = f"{type(exception).__name__}: {exception}"
+    # The main process's connection can be older than the last database restart.
+    if not connection.in_atomic_block:
+        connection.close()
     Job.objects.fail(args[0], error)
 
 
