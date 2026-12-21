@@ -40,8 +40,12 @@ class Site:
         self.pages = {
             gazette.index_url(DAY): (PAGES / "20301105.page").read_bytes(),
             gazette.index_url(DAY, 1): (PAGES / "20301105M1.page").read_bytes(),
-            gazette.index_url(date(2030, 11, 4)): (PAGES / "20301104.page").read_bytes(),
-            gazette.index_url(date(2030, 11, 3)): (PAGES / "20301103.page").read_bytes(),
+            gazette.index_url(date(2030, 11, 4)): (
+                PAGES / "20301104.page"
+            ).read_bytes(),
+            gazette.index_url(date(2030, 11, 3)): (
+                PAGES / "20301103.page"
+            ).read_bytes(),
         }
         self.pages.update(extra)
 
