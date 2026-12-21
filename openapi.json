@@ -782,6 +782,166 @@
         "title": "PasswordIn",
         "type": "object"
       },
+      "PublicYaziList": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/PublicYaziSummary"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "title": "PublicYaziList",
+        "type": "object"
+      },
+      "PublicYaziOut": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "codes": {
+            "items": {
+              "$ref": "#/components/schemas/LinkedCode"
+            },
+            "title": "Codes",
+            "type": "array"
+          },
+          "cover_image": {
+            "title": "Cover Image",
+            "type": "string"
+          },
+          "published_at": {
+            "format": "date-time",
+            "title": "Published At",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "summary",
+          "cover_image",
+          "published_at",
+          "updated_at",
+          "body",
+          "source_url",
+          "codes"
+        ],
+        "title": "PublicYaziOut",
+        "type": "object"
+      },
+      "PublicYaziPage": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/PublicYaziSummary"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "page",
+          "page_size",
+          "results"
+        ],
+        "title": "PublicYaziPage",
+        "type": "object"
+      },
+      "PublicYaziSummary": {
+        "description": "What the list shows of a published Yazı.",
+        "properties": {
+          "cover_image": {
+            "title": "Cover Image",
+            "type": "string"
+          },
+          "published_at": {
+            "format": "date-time",
+            "title": "Published At",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "summary",
+          "cover_image",
+          "published_at",
+          "updated_at"
+        ],
+        "title": "PublicYaziSummary",
+        "type": "object"
+      },
       "PublishIn": {
         "properties": {
           "code": {
@@ -3345,6 +3505,131 @@
           }
         },
         "summary": "Get Section"
+      }
+    },
+    "/api/v1/yazilar/": {
+      "get": {
+        "description": "Newest first. A page past the end is empty.",
+        "operationId": "list_public",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 100000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 5000,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicYaziPage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Public",
+        "tags": [
+          "yazilar"
+        ]
+      }
+    },
+    "/api/v1/yazilar/kod/{code}/": {
+      "get": {
+        "description": "Linked to the Kod, or to a Kod above it: a Pozisyon's is on every item below.",
+        "operationId": "list_public_for_code",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "maxLength": 12,
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicYaziList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Public For Code",
+        "tags": [
+          "yazilar"
+        ]
+      }
+    },
+    "/api/v1/yazilar/{slug}/": {
+      "get": {
+        "operationId": "get_public",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "maxLength": 220,
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicYaziOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "summary": "Get Public",
+        "tags": [
+          "yazilar"
+        ]
       }
     },
     "/api/v1/yonetim/dosyalar/": {

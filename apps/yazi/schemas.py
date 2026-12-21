@@ -108,3 +108,32 @@ class YaziPage(Schema):
     page: int
     page_size: int
     results: list[YaziSummary]
+
+
+class PublicYaziSummary(Schema):
+    """What the list shows of a published Yazı."""
+
+    slug: str
+    title: str
+    summary: str
+    cover_image: str
+    published_at: datetime
+    updated_at: datetime | None
+
+
+class PublicYaziOut(PublicYaziSummary):
+    # Markdown.
+    body: str
+    source_url: str
+    codes: list[LinkedCode]
+
+
+class PublicYaziPage(Schema):
+    count: int
+    page: int
+    page_size: int
+    results: list[PublicYaziSummary]
+
+
+class PublicYaziList(Schema):
+    results: list[PublicYaziSummary]

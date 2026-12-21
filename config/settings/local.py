@@ -15,6 +15,7 @@ SECRET_KEY = env(
 )
 MEMBERSHIP_ENABLED = env.bool("MEMBERSHIP_ENABLED", default=True)
 ADMIN_PANEL_ENABLED = env.bool("ADMIN_PANEL_ENABLED", default=True)
+YAZI_ENABLED = env.bool("YAZI_ENABLED", default=True)
 # https://docs.djangoproject.com/en/dev/ref/settings/#allowed-hosts
 ALLOWED_HOSTS = ["localhost", "0.0.0.0", "127.0.0.1"]  # noqa: S104
 
