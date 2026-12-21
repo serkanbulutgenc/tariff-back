@@ -16,6 +16,8 @@ from apps.tariff.operations import load_tree
 from .dumps import DumpError
 from .dumps import dump_database
 from .models import TariffJob
+from .publish import Refused
+from .publish import publish_for
 
 REJECTED = "Dosya reddedildi, hiçbir şey yazılmadı; ayrıntılar raporda."
 NO_DUMP = "Veritabanı dökümü alınamadı; hiçbir şey yazılmadı."
@@ -87,3 +89,24 @@ def run_tariff_job(job_id: int) -> None:
         Job.objects.fail(job_id, NO_FILES)
         return
     TariffJob.objects.filter(pk=tariff.pk).update(report=_capped(report), step="")
+
+
+@shared_task(
+    base=JobTask,
+    name="yonetim.yayin_isi",
+    soft_time_limit=SOFT_LIMIT,
+    time_limit=HARD_LIMIT,
+)
+def run_publish_job(job_id: int) -> None:
+    """Publish an edition, or make an earlier one current again (#109)."""
+    tariff = TariffJob.objects.get(job_id=job_id)
+    TariffJob.objects.filter(pk=tariff.pk).update(
+        step="Arama indeksi kuruluyor ve sürüm yayınlanıyor",
+    )
+    try:
+        report = publish_for(tariff)
+    except Refused as exc:
+        TariffJob.objects.filter(pk=tariff.pk).update(report=str(exc), step="")
+        Job.objects.fail(job_id, str(exc))
+        return
+    TariffJob.objects.filter(pk=tariff.pk).update(report=report, step="")

@@ -44,6 +44,10 @@ class TariffJob(models.Model):
     class Kind(models.TextChoices):
         TREE = "tree", "Tarife ağacı"
         RATES = "rates", "Oranlar"
+        # tariff-infra#109: no files, no dump; a Taslak Sürüm made Geçerli, or a
+        # published one made Geçerli again.
+        PUBLISH = "publish", "Yayınlama"
+        ROLLBACK = "rollback", "Geri dönüş"
 
     job = models.OneToOneField(Job, on_delete=models.CASCADE, related_name="tariff")
     # Gone once the upload is deleted; the history stays.
@@ -53,7 +57,7 @@ class TariffJob(models.Model):
         on_delete=models.SET_NULL,
         related_name="jobs",
     )
-    kind = models.CharField(max_length=5, choices=Kind)
+    kind = models.CharField(max_length=10, choices=Kind)
     year = models.PositiveSmallIntegerField()
     dry_run = models.BooleanField()
     # What it is doing now, for the panel. Written outside the import's own
@@ -62,6 +66,9 @@ class TariffJob(models.Model):
     report = models.TextField(blank=True)
     # The dump taken before it wrote anything.
     dump = models.CharField(max_length=200, blank=True)
+    # Who asked: the Hesap's id and nothing else, so that logs and history carry
+    # no personal data. Not a foreign key: the record outlives the Hesap.
+    actor_id = models.PositiveBigIntegerField(null=True, blank=True)
 
     def __str__(self) -> str:
         return f"{self.kind} {self.year} ({self.job})"
