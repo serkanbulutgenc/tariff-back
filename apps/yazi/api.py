@@ -1,6 +1,7 @@
 """Yazılar in the panel. apps.yonetim.middleware decides who reaches these."""
 
 from http import HTTPStatus
+from typing import Literal
 
 from django.db import IntegrityError
 from django.db import transaction
@@ -74,6 +75,7 @@ def _summary(yazi: Yazi, published: PublishedYazi | None) -> dict:
         "published_at": yazi.published_at,
         "updated_at": yazi.updated_at,
         "saved_at": yazi.saved_at,
+        "gazette_date": yazi.gazette_date,
     }
 
 
@@ -166,12 +168,25 @@ def _write(yazi: Yazi) -> None:
 
 
 @router.get("", response={HTTPStatus.OK: YaziPage}, operation_id="list_yazilar")
-def list_yazilar(request: HttpRequest, page: int = Query(1, ge=1, le=MAX_PAGE)):
-    """Last saved first. A page past the end is empty."""
+def list_yazilar(
+    request: HttpRequest,
+    page: int = Query(1, ge=1, le=MAX_PAGE),
+    source: Literal["gazette", "own"] | None = Query(None),
+):
+    """Last saved first. A page past the end is empty.
+
+    source=gazette: only the suggestions fetched from the Resmî Gazete;
+    source=own: all the others.
+    """
     start = (page - 1) * PAGE_SIZE
-    rows = Yazi.objects.select_related("published")[start : start + PAGE_SIZE]
+    yazilar = Yazi.objects.all()
+    if source == "gazette":
+        yazilar = yazilar.filter(gazette_date__isnull=False)
+    elif source == "own":
+        yazilar = yazilar.filter(gazette_date__isnull=True)
+    rows = yazilar.select_related("published")[start : start + PAGE_SIZE]
     return {
-        "count": Yazi.objects.count(),
+        "count": yazilar.count(),
         "page": page,
         "page_size": PAGE_SIZE,
         "results": [_summary(y, getattr(y, "published", None)) for y in rows],

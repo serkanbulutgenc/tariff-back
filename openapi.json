@@ -1683,6 +1683,18 @@
             "title": "Cover Image",
             "type": "string"
           },
+          "gazette_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gazette Date"
+          },
           "has_changes": {
             "title": "Has Changes",
             "type": "boolean"
@@ -1750,6 +1762,7 @@
           "published_at",
           "updated_at",
           "saved_at",
+          "gazette_date",
           "summary",
           "body",
           "cover_image",
@@ -1792,6 +1805,18 @@
       },
       "YaziSummary": {
         "properties": {
+          "gazette_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gazette Date"
+          },
           "has_changes": {
             "title": "Has Changes",
             "type": "boolean"
@@ -1850,7 +1875,8 @@
           "has_changes",
           "published_at",
           "updated_at",
-          "saved_at"
+          "saved_at",
+          "gazette_date"
         ],
         "title": "YaziSummary",
         "type": "object"
@@ -4107,7 +4133,7 @@
     },
     "/api/v1/yonetim/yazilar/": {
       "get": {
-        "description": "Last saved first. A page past the end is empty.",
+        "description": "Last saved first. A page past the end is empty.\n\nsource=gazette: only the suggestions fetched from the Resmî Gazete;\nsource=own: all the others.",
         "operationId": "list_yazilar",
         "parameters": [
           {
@@ -4120,6 +4146,26 @@
               "minimum": 1,
               "title": "Page",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "gazette",
+                    "own"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
             }
           }
         ],

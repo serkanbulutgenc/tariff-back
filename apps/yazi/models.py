@@ -31,12 +31,27 @@ class Yazi(Content):
     # When what the public reads last changed, after the first publication.
     updated_at = models.DateTimeField(null=True, blank=True)
     saved_at = models.DateTimeField(auto_now=True)
+    # The Resmî Gazete issue a suggestion came from; null for a Yazı written by hand.
+    gazette_date = models.DateField(null=True, blank=True)
 
     class Meta:
         ordering = ["-saved_at", "-id"]
 
     def __str__(self):
         return self.title
+
+
+class GazetteLink(models.Model):
+    """A Resmî Gazete link that has become a suggestion, once and for all.
+
+    Not tied to the Yazı: deleting the suggestion must not let it come back.
+    """
+
+    url = models.CharField(max_length=1000, unique=True)
+    seen_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.url
 
 
 class PublishedYazi(Content):
