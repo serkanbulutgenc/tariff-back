@@ -1,6 +1,7 @@
 import re
 
 # ninja reads these annotations at runtime.
+from datetime import date  # noqa: TC003
 from datetime import datetime  # noqa: TC003
 from typing import Annotated
 
@@ -90,6 +91,8 @@ class YaziSummary(Schema):
     published_at: datetime | None
     updated_at: datetime | None
     saved_at: datetime
+    # Set for a suggestion fetched from the Resmî Gazete.
+    gazette_date: date | None
 
 
 class YaziOut(YaziSummary):

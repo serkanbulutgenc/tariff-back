@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Resmî Gazete (Mükerrer)</title>
+  </head>
+  <body>
+    <div class="masthead"><b>5 Kasım 2030 Tarihli ve 33000 (Mükerrer) Sayılı Resmî Gazete</b></div>
+    <div class="fihrist">
+      <p><b>CUMHURBAŞKANI KARARI</b></p>
+      <p><a href="20301105M1-1.htm">Korunma Önlemleri Hakkında Karar</a></p>
+      <p><a href="20301105M1-2.htm">Bir Vakfa Ait Karar</a></p>
+    </div>
+  </body>
+</html>

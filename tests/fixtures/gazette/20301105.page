@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Resmî Gazete</title>
+  </head>
+  <body>
+    <div class="masthead"><b>5 Kasım 2030 Tarihli ve 33000 Sayılı Resmî Gazete</b></div>
+    <a href="20301105.pdf">
+      <img src="reader_128.jpg" alt="" />
+    </a>
+    <div class="fihrist">
+      <p><b>YÜRÜTME VE İDARE BÖLÜMÜ</b></p>
+      <p><b>CUMHURBAŞKANI KARARI</b></p>
+      <p><a href="20301105-1.htm"><i class="icon"></i>&nbsp; İthalat Rejimi Kararına Ek Karar (Karar Sayısı: 9000)</a></p>
+      <p><a href="20301105-2.htm">- Bazı Eşyaya İlave Gümrük Vergisi Uygulanmasına İlişkin Karar</a></p>
+      <p><a href="20301105-3.htm">Bir Ilçenin Belediye Sınırlarının Değiştirilmesi Hakkında Karar</a></p>
+      <p><b>TEBLİĞ</b></p>
+      <p><a href="20301105-4.htm">ITHALATTA HABERLEŞME CİHAZLARINA İLİŞKİN TEBLİĞ (Tebliğ No: 2030/1)</a></p>
+      <p><a href="20301105-5.htm">Dampıng Önlemlerine İlişkin Tebliğ</a></p>
+      <p><a href="20301105-6.pdf">Yargıtay 4. Hukuk Dairesine Ait Karar</a></p>
+      <p><a href="http://www.resmigazete.gov.tr/main.aspx?home=http://www.resmigazete.gov.tr/ilanlar&amp;main=a">- Gümrük ilanları</a></p>
+      <p><a href="https://example.invalid/20301105-9.htm">Gümrük (başka bir site)</a></p>
+    </div>
+  </body>
+</html>
