@@ -334,6 +334,34 @@
         "title": "Child",
         "type": "object"
       },
+      "DosyaOut": {
+        "properties": {
+          "content_type": {
+            "title": "Content Type",
+            "type": "string"
+          },
+          "image": {
+            "title": "Image",
+            "type": "boolean"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "image",
+          "content_type",
+          "size"
+        ],
+        "title": "DosyaOut",
+        "type": "object"
+      },
       "EntryChange": {
         "description": "What is left out stays. An empty or null ``note`` removes it.",
         "properties": {
@@ -2868,6 +2896,86 @@
           }
         },
         "summary": "Get Section"
+      }
+    },
+    "/api/v1/yonetim/dosyalar/": {
+      "post": {
+        "description": "JPEG, PNG, WebP, PDF, DOCX or XLSX, up to 10 MB, judged by what is inside.",
+        "operationId": "upload_file",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "title": "File",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "title": "FileParams",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DosyaOut"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Upload",
+        "tags": [
+          "yonetim",
+          "yonetim"
+        ]
       }
     },
     "/api/v1/yonetim/oturum/": {

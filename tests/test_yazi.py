@@ -16,6 +16,7 @@ pytestmark = pytest.mark.django_db
 
 URL = "/api/v1/yonetim/yazilar/"
 HORSE = "010121000000"
+COVER = f"/media/{'a1' * 16}.png"
 
 
 @pytest.fixture(autouse=True)
@@ -179,14 +180,14 @@ def test_fields(call, published_edition):
             yazi,
             summary="Özet",
             body="# Başlık\n",
-            cover_image="/media/kapak.png",
+            cover_image=COVER,
             source_url="https://www.resmigazete.gov.tr/a",
             codes=["0101.21.00.00.00", HORSE, "01"],
         ),
     )
 
     assert saved["body"] == "# Başlık\n"
-    assert saved["cover_image"] == "/media/kapak.png"
+    assert saved["cover_image"] == COVER
     assert saved["source_url"] == "https://www.resmigazete.gov.tr/a"
     assert [c["code"] for c in saved["codes"]] == [HORSE, "01"]
     assert all(c["name"] for c in saved["codes"])
@@ -212,6 +213,11 @@ def test_unknown_kod_is_refused_but_a_vanished_one_stays(call, published_edition
         {"source_url": "javascript:alert(1)"},
         {"source_url": "ftp://example.com/a"},
         {"cover_image": "//example.com/a.png"},
+        {"cover_image": "https://example.com/a.png"},
+        {"cover_image": "/media/kapak.png"},
+        {"cover_image": f"/media/../{'a1' * 16}.png"},
+        {"cover_image": f"/media/{'a1' * 16}.svg"},
+        {"cover_image": f"/media/{'a1' * 16}.pdf"},
         {"cover_image": "data:image/png;base64,AA"},
         {"codes": ["01"] * 101},
     ],

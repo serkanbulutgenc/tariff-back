@@ -11,7 +11,7 @@ class Content(models.Model):
     summary = models.TextField(blank=True)
     # Markdown.
     body = models.TextField(blank=True)
-    # An address; nothing is uploaded here.
+    # The /media/ path of an uploaded picture.
     cover_image = models.CharField(max_length=500, blank=True)
     source_url = models.CharField(max_length=1000, blank=True)
     # Linked Kods. Not tied to a Cetvel Sürümü, so no foreign key to a node.
