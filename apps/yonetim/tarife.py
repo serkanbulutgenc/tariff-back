@@ -32,6 +32,9 @@ from config.errors import ApiError
 from .models import FILE_NAMES
 from .models import TariffJob
 from .models import TariffUpload
+from .publish import code_is_good
+from .publish import is_locked
+from .tasks import run_publish_job
 from .tasks import run_tariff_job
 
 MB = 1024 * 1024
@@ -61,6 +64,7 @@ _ERRORS = {
     HTTPStatus.CONFLICT: ErrorOut,
     HTTPStatus.UNPROCESSABLE_ENTITY: ErrorOut,
     HTTPStatus.REQUEST_ENTITY_TOO_LARGE: ErrorOut,
+    HTTPStatus.TOO_MANY_REQUESTS: ErrorOut,
 }
 _ID = Path(..., ge=1, le=MAX_ID)
 _ACTIVE = [Job.State.QUEUED, Job.State.RUNNING]
@@ -85,7 +89,7 @@ class UploadOut(Schema):
 class TariffJobOut(Schema):
     id: int
     upload_id: int | None
-    kind: Literal["tree", "rates"]
+    kind: Literal["tree", "rates", "publish", "rollback"]
     year: int
     dry_run: bool
     state: Literal["queued", "running", "succeeded", "failed"]
@@ -121,6 +125,14 @@ class JobIn(Schema):
     year: int = Field(..., ge=MIN_YEAR, le=MAX_YEAR)
     # False only after a dry run of these very files for this year succeeded.
     dry_run: bool
+
+
+class PublishIn(Schema):
+    year: int = Field(..., ge=MIN_YEAR, le=MAX_YEAR)
+    # The year as the Yönetici typed it, to be sure of the edition.
+    confirm_year: str = Field(..., max_length=10)
+    # A code of the authenticator app that was not used before.
+    code: str = Field(..., max_length=20)
 
 
 def _job_fields(tariff: TariffJob) -> dict:
@@ -321,6 +333,75 @@ def start_job(request: HttpRequest, body: JobIn):
         kind=body.kind,
         year=body.year,
         dry_run=body.dry_run,
+        actor_id=request.auth.pk,
+    )
+    return Status(HTTPStatus.CREATED, _job_fields(tariff))
+
+
+@router.post(
+    "yayinlar/",
+    response={HTTPStatus.CREATED: TariffJobOut, **_ERRORS},
+    operation_id="publish_edition",
+)
+def publish(request: HttpRequest, body: PublishIn):
+    """Make an edition current: a Taslak Sürüm is published, an earlier one is
+    made current again (the rollback). The worker does it, as the command does.
+
+    Asked for with the year typed and a fresh code of the authenticator app.
+    """
+    _lock_one_at_a_time()
+    user = request.auth
+    if body.confirm_year.strip() != str(body.year):
+        raise ApiError(
+            HTTPStatus.UNPROCESSABLE_ENTITY,
+            "year_mismatch",
+            "Yazdığınız yıl, seçilen Cetvel Sürümü'nün yılıyla aynı değil.",
+        )
+    edition = Edition.objects.filter(year=body.year).first()
+    if edition is None:
+        raise ApiError(
+            HTTPStatus.NOT_FOUND,
+            "edition_not_found",
+            "Cetvel Sürümü bulunamadı.",
+        )
+    if edition.is_current:
+        raise ApiError(
+            HTTPStatus.CONFLICT,
+            "edition_current",
+            "Bu Cetvel Sürümü zaten güncel.",
+        )
+    if _busy():
+        raise ApiError(
+            HTTPStatus.CONFLICT,
+            "tariff_job_running",
+            "Bir tarife işi sürüyor; bitmesini bekleyin.",
+        )
+    if is_locked(user.pk):
+        raise ApiError(
+            HTTPStatus.TOO_MANY_REQUESTS,
+            "too_many_codes",
+            "Çok fazla yanlış kod girildi; biraz sonra yeniden deneyin.",
+        )
+    # Last of the checks: it spends the code.
+    if not code_is_good(user, body.code):
+        raise ApiError(
+            HTTPStatus.UNPROCESSABLE_ENTITY,
+            "bad_code",
+            "Kod geçersiz ya da daha önce kullanılmış. Doğrulayıcı uygulamadaki "
+            "yeni kodu bekleyip yeniden girin.",
+        )
+    kind = (
+        TariffJob.Kind.ROLLBACK
+        if edition.published_at is not None
+        else TariffJob.Kind.PUBLISH
+    )
+    job = enqueue(run_publish_job)
+    tariff = TariffJob.objects.create(
+        job=job,
+        kind=kind,
+        year=body.year,
+        dry_run=False,
+        actor_id=user.pk,
     )
     return Status(HTTPStatus.CREATED, _job_fields(tariff))
 
