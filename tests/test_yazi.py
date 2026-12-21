@@ -217,6 +217,7 @@ def test_unknown_kod_is_refused_but_a_vanished_one_stays(call, published_edition
         {"cover_image": "/media/kapak.png"},
         {"cover_image": f"/media/../{'a1' * 16}.png"},
         {"cover_image": f"/media/{'a1' * 16}.svg"},
+        {"cover_image": f"/media/{'a1' * 16}.pdf"},
         {"cover_image": "data:image/png;base64,AA"},
         {"codes": ["01"] * 101},
     ],

@@ -11,11 +11,11 @@ from pydantic import AfterValidator
 from pydantic import Field
 from pydantic import StringConstraints
 
-from apps.dosya.files import NAME_PATTERN
+from apps.dosya.files import IMAGE_NAME_PATTERN
 
 MAX_CODES = 100
 _WEB_URL = URLValidator(schemes=["http", "https"])
-_MEDIA_PATH = re.compile(rf"/media/{NAME_PATTERN}")
+_MEDIA_PATH = re.compile(rf"/media/{IMAGE_NAME_PATTERN}")
 
 
 def _no_nul(value: str) -> str:
@@ -35,7 +35,7 @@ def _web_url(value: str) -> str:
 
 
 def _image_url(value: str) -> str:
-    """An uploaded file. The page's CSP only loads images from this site."""
+    """An uploaded picture. The page's CSP only loads images from this site."""
     if not value or _MEDIA_PATH.fullmatch(value):
         return value
     message = "Yüklenmiş bir görselin /media/ adresini girin."

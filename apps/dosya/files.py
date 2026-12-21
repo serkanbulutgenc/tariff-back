@@ -21,6 +21,7 @@ MAX_BYTES = 10 * 1024 * 1024
 URL_PREFIX = "/media/"
 # What a stored name looks like; anything else is not ours to serve.
 NAME_PATTERN = r"[0-9a-f]{32}\.(?:jpg|png|webp|pdf|docx|xlsx)"
+IMAGE_NAME_PATTERN = r"[0-9a-f]{32}\.(?:jpg|png|webp)"
 _NAME = re.compile(NAME_PATTERN)
 # Parts a macro-enabled or otherwise unexpected package has.
 _MAX_ZIP_ENTRIES = 10_000
