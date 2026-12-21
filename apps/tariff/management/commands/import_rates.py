@@ -4,7 +4,7 @@ from django.core.management.base import BaseCommand
 from django.core.management.base import CommandError
 
 from apps.tariff.importer import TariffImportError
-from apps.tariff.rates_importer import import_rates
+from apps.tariff.operations import load_rates
 
 
 class Command(BaseCommand):
@@ -35,16 +35,8 @@ class Command(BaseCommand):
     ):
         groups = groups or file.with_name("groups.csv")
         try:
-            summary, report = import_rates(file, groups, edition, dry_run=dry_run)
+            text = load_rates(file, groups, edition, dry_run=dry_run)
         except TariffImportError as exc:
             msg = f"Import reddedildi, hiçbir şey yazılmadı:\n{exc}"
             raise CommandError(msg) from exc
-        if report.warnings:
-            self.stdout.write(str(report))
-        self.stdout.write(str(summary))
-        count = len(summary.rates)
-        if dry_run:
-            msg = f"Deneme: {count} oran satırı geçerli, hiçbir şey yazılmadı."
-        else:
-            msg = f"{edition} Taslak Sürüm: {count} oran satırı yüklendi."
-        self.stdout.write(msg)
+        self.stdout.write(text)

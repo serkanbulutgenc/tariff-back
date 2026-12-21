@@ -362,6 +362,29 @@
         "title": "DosyaOut",
         "type": "object"
       },
+      "EditionOut": {
+        "properties": {
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "published": {
+            "title": "Published",
+            "type": "boolean"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "is_current",
+          "published"
+        ],
+        "title": "EditionOut",
+        "type": "object"
+      },
       "EntryChange": {
         "description": "What is left out stays. An empty or null ``note`` removes it.",
         "properties": {
@@ -472,6 +495,65 @@
           "entries"
         ],
         "title": "ExportedList",
+        "type": "object"
+      },
+      "JobIn": {
+        "properties": {
+          "dry_run": {
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "tree",
+              "rates"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "upload_id": {
+            "maximum": 4611686018427387904,
+            "minimum": 1,
+            "title": "Upload Id",
+            "type": "integer"
+          },
+          "year": {
+            "maximum": 2200,
+            "minimum": 2000,
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "upload_id",
+          "kind",
+          "year",
+          "dry_run"
+        ],
+        "title": "JobIn",
+        "type": "object"
+      },
+      "Limits": {
+        "properties": {
+          "groups": {
+            "title": "Groups",
+            "type": "integer"
+          },
+          "rates": {
+            "title": "Rates",
+            "type": "integer"
+          },
+          "tree": {
+            "title": "Tree",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tree",
+          "rates",
+          "groups"
+        ],
+        "title": "Limits",
         "type": "object"
       },
       "LinkedCode": {
@@ -647,6 +729,42 @@
           "code"
         ],
         "title": "NodeIndexEntry",
+        "type": "object"
+      },
+      "Overview": {
+        "properties": {
+          "editions": {
+            "items": {
+              "$ref": "#/components/schemas/EditionOut"
+            },
+            "title": "Editions",
+            "type": "array"
+          },
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/TariffJobOut"
+            },
+            "title": "Jobs",
+            "type": "array"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "uploads": {
+            "items": {
+              "$ref": "#/components/schemas/UploadOut"
+            },
+            "title": "Uploads",
+            "type": "array"
+          }
+        },
+        "required": [
+          "limits",
+          "editions",
+          "uploads",
+          "jobs"
+        ],
+        "title": "Overview",
         "type": "object"
       },
       "PasswordIn": {
@@ -1090,6 +1208,280 @@
           "name"
         ],
         "title": "SectionSummary",
+        "type": "object"
+      },
+      "TariffJobDetail": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "dry_run": {
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "dump": {
+            "title": "Dump",
+            "type": "string"
+          },
+          "error": {
+            "title": "Error",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "has_report": {
+            "title": "Has Report",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "tree",
+              "rates"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "report": {
+            "title": "Report",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "state": {
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          },
+          "upload_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upload Id"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "upload_id",
+          "kind",
+          "year",
+          "dry_run",
+          "state",
+          "step",
+          "error",
+          "has_report",
+          "dump",
+          "created_at",
+          "started_at",
+          "finished_at",
+          "report"
+        ],
+        "title": "TariffJobDetail",
+        "type": "object"
+      },
+      "TariffJobOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "dry_run": {
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "dump": {
+            "title": "Dump",
+            "type": "string"
+          },
+          "error": {
+            "title": "Error",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "has_report": {
+            "title": "Has Report",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "tree",
+              "rates"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "state": {
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          },
+          "upload_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upload Id"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "upload_id",
+          "kind",
+          "year",
+          "dry_run",
+          "state",
+          "step",
+          "error",
+          "has_report",
+          "dump",
+          "created_at",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "TariffJobOut",
+        "type": "object"
+      },
+      "UploadOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "groups_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Groups Size"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "rates_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rates Size"
+          },
+          "tree_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tree Size"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "tree_size",
+          "rates_size",
+          "groups_size"
+        ],
+        "title": "UploadOut",
         "type": "object"
       },
       "Uye": {
@@ -3012,6 +3404,468 @@
         ],
         "summary": "Admin Session",
         "tags": [
+          "yonetim"
+        ]
+      }
+    },
+    "/api/v1/yonetim/tarife/": {
+      "get": {
+        "description": "Editions, the kept uploads and the latest jobs.",
+        "operationId": "get_tariff_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Overview",
+        "tags": [
+          "yonetim",
+          "yonetim"
+        ]
+      }
+    },
+    "/api/v1/yonetim/tarife/isler/": {
+      "post": {
+        "description": "Queue a dry run or an import. One tariff job at a time.",
+        "operationId": "start_tariff_job",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TariffJobOut"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Start Job",
+        "tags": [
+          "yonetim",
+          "yonetim"
+        ]
+      }
+    },
+    "/api/v1/yonetim/tarife/isler/{job_id}/": {
+      "get": {
+        "description": "One job with its report.",
+        "operationId": "get_tariff_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "maximum": 4611686018427387904,
+              "minimum": 1,
+              "title": "Job Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TariffJobDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Get Job",
+        "tags": [
+          "yonetim",
+          "yonetim"
+        ]
+      }
+    },
+    "/api/v1/yonetim/tarife/isler/{job_id}/cancel/": {
+      "post": {
+        "description": "Only one still waiting: the worker never starts a job that has failed.",
+        "operationId": "cancel_tariff_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "maximum": 4611686018427387904,
+              "minimum": 1,
+              "title": "Job Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TariffJobOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Cancel Job",
+        "tags": [
+          "yonetim",
+          "yonetim"
+        ]
+      }
+    },
+    "/api/v1/yonetim/tarife/yuklemeler/": {
+      "post": {
+        "description": "Keep the files, under fixed names, for the dry run and the import.",
+        "operationId": "upload_tariff_files",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "groups": {
+                    "anyOf": [
+                      {
+                        "format": "binary",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Groups"
+                  },
+                  "rates": {
+                    "anyOf": [
+                      {
+                        "format": "binary",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Rates"
+                  },
+                  "tree": {
+                    "anyOf": [
+                      {
+                        "format": "binary",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Tree"
+                  }
+                },
+                "title": "FileParams",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadOut"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Upload",
+        "tags": [
+          "yonetim",
+          "yonetim"
+        ]
+      }
+    },
+    "/api/v1/yonetim/tarife/yuklemeler/{upload_id}/": {
+      "delete": {
+        "description": "Forget the files; the jobs that used them stay in the history.",
+        "operationId": "delete_tariff_upload",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "upload_id",
+            "required": true,
+            "schema": {
+              "maximum": 4611686018427387904,
+              "minimum": 1,
+              "title": "Upload Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Delete Upload",
+        "tags": [
+          "yonetim",
           "yonetim"
         ]
       }

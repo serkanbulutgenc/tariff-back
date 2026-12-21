@@ -351,6 +351,9 @@ DELETION_LEDGER = env.str(
     "DELETION_LEDGER",
     default=str(BASE_DIR / "ledger" / "deletions.log"),
 )
+# The tariff files the Yönetici uploads, and the database dumps taken before an
+# import. Never under MEDIA_ROOT, which is served: only the worker reads them.
+TARIFF_SOURCES = env.str("TARIFF_SOURCES", default=str(BASE_DIR / "sources"))
 # E-mail and password only; there is no username.
 ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*"]

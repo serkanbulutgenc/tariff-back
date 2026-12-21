@@ -39,10 +39,20 @@ RUN addgroup --system django \
   && adduser --system --ingroup django --home /home/django django
 
 
+# pg_dump of the server's own major version, from PostgreSQL's repository: the
+# worker dumps the database before a tariff import, and Debian's is older than
+# the server, which pg_dump refuses.
+ADD --chmod=644 https://www.postgresql.org/media/keys/ACCC4CF8.asc /usr/share/keyrings/pgdg.asc
+RUN apt-get update && apt-get install --no-install-recommends -y ca-certificates \
+  && echo "deb [signed-by=/usr/share/keyrings/pgdg.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" \
+    > /etc/apt/sources.list.d/pgdg.list
+
 # Install required system dependencies
 RUN apt-get update && apt-get install --no-install-recommends -y \
   # psycopg dependencies
   libpq-dev \
+  # pg_dump and pg_restore
+  postgresql-client-18 \
   # Translations dependencies
   gettext \
   # entrypoint
@@ -82,6 +92,11 @@ RUN mkdir -p ${APP_HOME}/tariff_code/media \
 # The deletion ledger's volume takes its owner from this directory.
 RUN mkdir -p ${APP_HOME}/ledger \
   && chown django:django ${APP_HOME}/ledger
+
+# The uploaded tariff files and the dumps taken before an import: a volume,
+# shared with the worker, that takes its owner from this directory.
+RUN mkdir -p ${APP_HOME}/sources \
+  && chown django:django ${APP_HOME}/sources
 
 # make django owner of the WORKDIR directory as well.
 RUN chown django:django ${APP_HOME}

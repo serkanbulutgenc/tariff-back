@@ -10,11 +10,13 @@ from apps.me.auth import XSessionToken
 from apps.tariff.schemas import ErrorOut
 
 from .dosyalar import router as dosyalar_router
+from .tarife import router as tarife_router
 from .uyeler import router as uyeler_router
 
 router = Router(auth=XSessionToken(), tags=["yonetim"])
 router.add_router("uyeler/", uyeler_router)
 router.add_router("dosyalar/", dosyalar_router)
+router.add_router("tarife/", tarife_router)
 
 
 class YoneticiOut(Schema):
