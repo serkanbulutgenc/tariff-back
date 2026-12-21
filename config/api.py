@@ -10,6 +10,7 @@ from apps.me.openapi import without_paths
 from apps.search.api import router as search_router
 from apps.tariff.api import router as tariff_router
 from apps.yazi.api import router as yazi_router
+from apps.yazi.public import router as public_yazi_router
 from apps.yonetim.api import router as yonetim_router
 
 from .errors import register_error_handlers
@@ -35,6 +36,8 @@ class Api(NinjaAPI):
             hidden.append("me/")
         if not settings.ADMIN_PANEL_ENABLED:
             hidden.append("yonetim/")
+        if not settings.YAZI_ENABLED:
+            hidden.append("yazilar/")
         return without_paths(schema, hidden) if hidden else schema
 
 
@@ -52,3 +55,4 @@ api.add_router("me/", lists_router)
 api.add_router("me/", account_router)
 api.add_router("yonetim/", yonetim_router)
 api.add_router("yonetim/yazilar/", yazi_router)
+api.add_router("yazilar/", public_yazi_router)

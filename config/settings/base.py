@@ -158,6 +158,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "apps.members.middleware.MembershipMiddleware",
     "apps.yonetim.middleware.YonetimMiddleware",
+    "apps.yazi.middleware.YaziMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -398,6 +399,9 @@ HEADLESS_TOKEN_STRATEGY = "apps.members.tokens.SlidingSessionTokenStrategy"  # n
 # Off: the management panel and its endpoints answer 404. Production stays off
 # until the panel goes live. It needs MEMBERSHIP_ENABLED to log in.
 ADMIN_PANEL_ENABLED = env.bool("ADMIN_PANEL_ENABLED", default=False)
+# Off: the public Yazı pages' endpoints answer 404 and the sitemap, home page and
+# Kod pages show nothing of them. Production stays off until the go-live ticket.
+YAZI_ENABLED = env.bool("YAZI_ENABLED", default=False)
 # Yönetici only: an authenticator app. Recovery is the staff_totp command, so no
 # recovery codes.
 MFA_SUPPORTED_TYPES = ["totp"]
