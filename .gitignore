@@ -279,3 +279,6 @@ tariff_code/media/
 
 # The local deletion ledger.
 /ledger/
+
+# The local tariff source files and dumps (apps.yonetim.tarife).
+/sources/

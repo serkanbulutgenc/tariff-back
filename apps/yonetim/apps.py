@@ -4,6 +4,7 @@ from django.contrib.admin import apps as admin_apps
 
 class YonetimConfig(AppConfig):
     name = "apps.yonetim"
+    default_auto_field = "django.db.models.BigAutoField"
     default = True
 
     def ready(self) -> None:

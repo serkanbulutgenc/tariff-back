@@ -1,0 +1,89 @@
+"""The tariff import, run by the worker (tariff-infra#108).
+
+It calls the same steps as the ``import_tariff`` and ``import_rates`` commands.
+Only the worker reads the uploaded files. A real run takes a database dump first
+and writes nothing if that fails. Nothing here logs a file's content.
+"""
+
+from celery import shared_task
+
+from apps.jobs.models import Job
+from apps.jobs.tasks import JobTask
+from apps.tariff.importer import TariffImportError
+from apps.tariff.operations import load_rates
+from apps.tariff.operations import load_tree
+
+from .dumps import DumpError
+from .dumps import dump_database
+from .models import TariffJob
+
+REJECTED = "Dosya reddedildi, hiçbir şey yazılmadı; ayrıntılar raporda."
+NO_DUMP = "Veritabanı dökümü alınamadı; hiçbir şey yazılmadı."
+NO_FILES = "Yüklenen dosyalar bulunamadı; hiçbir şey yazılmadı."
+MAX_REPORT = 200_000
+# Real files take seconds (tree 4 MB, rates 4 MB: under 10 s with the dump
+# left out); these leave room for a slow host and files several times bigger.
+SOFT_LIMIT = 10 * 60
+HARD_LIMIT = 12 * 60
+
+
+def _capped(text: str) -> str:
+    if len(text) <= MAX_REPORT:
+        return text
+    return f"{text[:MAX_REPORT]}\n… (rapor kısaltıldı)"
+
+
+def _step(tariff: TariffJob, text: str) -> None:
+    """Outside any transaction, so that the panel sees it at once."""
+    TariffJob.objects.filter(pk=tariff.pk).update(step=text)
+
+
+def _run(tariff: TariffJob) -> str:
+    upload = tariff.upload
+    tree = tariff.kind == TariffJob.Kind.TREE
+    needed = ["tree"] if tree else ["rates", "groups"]
+    if upload is None or not all(upload.path(kind).is_file() for kind in needed):
+        raise FileNotFoundError
+    if not tariff.dry_run:
+        _step(tariff, "Veritabanı dökümü alınıyor")
+        name = dump_database(f"{tariff.year}-{tariff.kind}")
+        TariffJob.objects.filter(pk=tariff.pk).update(dump=name)
+    _step(tariff, "Deneniyor" if tariff.dry_run else "Veritabanına yazılıyor")
+    if tree:
+        return load_tree(upload.path("tree"), tariff.year, dry_run=tariff.dry_run)
+    return load_rates(
+        upload.path("rates"),
+        upload.path("groups"),
+        tariff.year,
+        dry_run=tariff.dry_run,
+    )
+
+
+@shared_task(
+    base=JobTask,
+    name="yonetim.tarife_isi",
+    soft_time_limit=SOFT_LIMIT,
+    time_limit=HARD_LIMIT,
+)
+def run_tariff_job(job_id: int) -> None:
+    tariff = TariffJob.objects.select_related("upload").get(job_id=job_id)
+    _step(tariff, "Dosyalar okunuyor")
+    try:
+        report = _run(tariff)
+    except TariffImportError as exc:
+        text = f"Import reddedildi, hiçbir şey yazılmadı:\n{exc}"
+        TariffJob.objects.filter(pk=tariff.pk).update(
+            report=_capped(text),
+            step="",
+        )
+        Job.objects.fail(job_id, REJECTED)
+        return
+    except DumpError:
+        TariffJob.objects.filter(pk=tariff.pk).update(step="")
+        Job.objects.fail(job_id, NO_DUMP)
+        return
+    except FileNotFoundError:
+        TariffJob.objects.filter(pk=tariff.pk).update(step="")
+        Job.objects.fail(job_id, NO_FILES)
+        return
+    TariffJob.objects.filter(pk=tariff.pk).update(report=_capped(report), step="")
