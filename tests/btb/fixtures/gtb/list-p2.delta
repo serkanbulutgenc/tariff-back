@@ -1,0 +1,27 @@
+1|#||4|4033|updatePanel|ctl00_ContentPlaceHolder1_up|
+<div>
+			<table class="mGrid" cellspacing="0" cellpadding="4" border="0" id="ctl00_ContentPlaceHolder1_GridView1" style="color:#333333;height:100%;width:80%;border-collapse:collapse;">
+			<tr style="color:White;background-color:#007CB9;border-color:#999999;border-width:0px;border-style:Solid;font-size:11pt;font-weight:bold;">
+				<th align="center" valign="middle" scope="col" style="font-size:10pt;">DETAY</th><th scope="col" style="font-size:10pt;">GTIP</th><th scope="col" style="font-size:10pt;">EŞYANIN TANIMI</th><th scope="col" style="font-size:10pt;">GEÇERLİLİK BAŞLAMA TARİHİ</th>
+			</tr><tr align="center" valign="middle" style="background-color:#EFF3FB;border-width:1px;border-style:Solid;">
+				<td align="center" valign="middle">
+                                                                    <a id="ctl00_ContentPlaceHolder1_GridView1_ctl02_btn" href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1$ctl02$btn&#39;,&#39;&#39;)">TR410000260024</a>
+                                                                </td><td>854370900019</td><td style="font-size:11pt;">BTB konusu eşya mahiyeti itiba ...</td><td style="width:20%;">04/12/2026</td>
+			</tr><tr align="center" valign="middle" style="background-color:White;border-width:1px;border-style:Solid;">
+				<td align="center" valign="middle">
+                                                                    <a id="ctl00_ContentPlaceHolder1_GridView1_ctl03_btn" href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1$ctl03$btn&#39;,&#39;&#39;)">TR330000260046</a>
+                                                                </td><td>950300950011</td><td style="font-size:11pt;">OYUN VE EĞLENCE AMA&#199;LI BALON:  ...</td><td style="width:20%;">04/12/2026</td>
+			</tr><tr align="center" valign="middle" style="background-color:#EFF3FB;border-width:1px;border-style:Solid;">
+				<td align="center" valign="middle">
+                                                                    <a id="ctl00_ContentPlaceHolder1_GridView1_ctl04_btn" href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1$ctl04$btn&#39;,&#39;&#39;)">TR160000260051</a>
+                                                                </td><td>841510100000</td><td style="font-size:11pt;">YAT VE TEKNELER İ&#199;İN KLİMA SİS ...</td><td style="width:20%;">04/12/2026</td>
+			</tr><tr class="gridview" align="center" style="color:White;background-color:#006699;border-color:#999999;border-width:0px;border-style:Solid;font-size:X-Large;">
+				<td colspan="4"><table border="0">
+					<tr>
+						<td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$1&#39;)" style="color:White;">1</a></td><td><span>2</span></td><td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$3&#39;)" style="color:White;">3</a></td><td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$4&#39;)" style="color:White;">4</a></td><td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$5&#39;)" style="color:White;">5</a></td><td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$6&#39;)" style="color:White;">6</a></td><td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$7&#39;)" style="color:White;">7</a></td><td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$8&#39;)" style="color:White;">8</a></td><td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$9&#39;)" style="color:White;">9</a></td><td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$10&#39;)" style="color:White;">10</a></td><td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$11&#39;)" style="color:White;">...</a></td>
+					</tr>
+				</table></td>
+			</tr>
+		</table>
+</div>
+|0|hiddenField|__EVENTTARGET||0|hiddenField|__EVENTARGUMENT||0|hiddenField|__LASTFOCUS||8|hiddenField|__VIEWSTATE|VS-PAGE2|8|hiddenField|__VIEWSTATEGENERATOR|F4E08BFD|1|hiddenField|__SCROLLPOSITIONX|0|1|hiddenField|__SCROLLPOSITIONY|0|6|hiddenField|__PREVIOUSPAGE|PREV-1|8|hiddenField|__EVENTVALIDATION|EV-PAGE2|0|asyncPostBackControlIDs|||0|postBackControlIDs|||30|updatePanelIDs||tctl00$ContentPlaceHolder1$up,|0|childUpdatePanelIDs|||29|panelsToRefreshIDs||ctl00$ContentPlaceHolder1$up,|2|asyncPostBackTimeout||90|8|formAction||./Btbler|
