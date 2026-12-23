@@ -108,6 +108,7 @@ LOCAL_APPS = [
     "apps.yonetim",
     "apps.jobs",
     "apps.yazi",
+    "apps.btb",
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -159,6 +160,7 @@ MIDDLEWARE = [
     "apps.members.middleware.MembershipMiddleware",
     "apps.yonetim.middleware.YonetimMiddleware",
     "apps.yazi.middleware.YaziMiddleware",
+    "apps.btb.middleware.BtbMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -402,6 +404,9 @@ ADMIN_PANEL_ENABLED = env.bool("ADMIN_PANEL_ENABLED", default=False)
 # Off: the public Yazı pages' endpoints answer 404 and the sitemap, home page and
 # Kod pages show nothing of them. Production stays off until the go-live ticket.
 YAZI_ENABLED = env.bool("YAZI_ENABLED", default=False)
+# Off: the public BTB endpoints answer 404 and the schema does not mention them.
+# Read on every request.
+BTB_ENABLED = env.bool("BTB_ENABLED", default=False)
 # Yönetici only: an authenticator app. Recovery is the staff_totp command, so no
 # recovery codes.
 MFA_SUPPORTED_TYPES = ["totp"]

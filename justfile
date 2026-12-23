@@ -43,4 +43,4 @@ pytest *args:
 
 # openapi: Refresh the committed OpenAPI snapshot.
 openapi:
-    @docker compose run --rm -e MEMBERSHIP_ENABLED=True -e ADMIN_PANEL_ENABLED=True -e YAZI_ENABLED=True django python ./manage.py export_openapi_schema --api config.api.api --indent 2 --sorted --output openapi.json
+    @docker compose run --rm -e MEMBERSHIP_ENABLED=True -e ADMIN_PANEL_ENABLED=True -e YAZI_ENABLED=True -e BTB_ENABLED=True django python ./manage.py export_openapi_schema --api config.api.api --indent 2 --sorted --output openapi.json

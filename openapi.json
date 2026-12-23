@@ -116,6 +116,69 @@
         "title": "Ancestor",
         "type": "object"
       },
+      "BtbList": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/BtbOut"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "synced_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Synced At"
+          }
+        },
+        "required": [
+          "count",
+          "synced_at",
+          "results"
+        ],
+        "title": "BtbList",
+        "type": "object"
+      },
+      "BtbOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "no": {
+            "title": "No",
+            "type": "string"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "validity_start": {
+            "format": "date",
+            "title": "Validity Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "no",
+          "validity_start",
+          "description",
+          "rationale"
+        ],
+        "title": "BtbOut",
+        "type": "object"
+      },
       "Calculation": {
         "description": "Without a calculable rate there are no lines, and ``raw`` explains why.",
         "properties": {
@@ -2101,6 +2164,40 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/btb/kod/{code}/": {
+      "get": {
+        "description": "Visible BTBs citing exactly this code; empty for a code not in the Edition.",
+        "operationId": "list_btb_for_code",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "maxLength": 12,
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BtbList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Btb For Code",
+        "tags": [
+          "btb"
+        ]
+      }
+    },
     "/api/v1/calculate/": {
       "post": {
         "operationId": "calculate_taxes",
