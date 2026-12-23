@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+  <body>
+    <form name="aspnetForm" method="post" action="./Btbler" id="aspnetForm">
+      <div>
+        <input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+        <input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+        <input type="hidden" name="__LASTFOCUS" id="__LASTFOCUS" value="" />
+        <input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="VS-PAGE1" />
+        <input type="hidden"
+               name="__VIEWSTATEGENERATOR"
+               id="__VIEWSTATEGENERATOR"
+               value="F4E08BFD" />
+        <input type="hidden"
+               name="__SCROLLPOSITIONX"
+               id="__SCROLLPOSITIONX"
+               value="0" />
+        <input type="hidden"
+               name="__SCROLLPOSITIONY"
+               id="__SCROLLPOSITIONY"
+               value="0" />
+        <input type="hidden"
+               name="__PREVIOUSPAGE"
+               id="__PREVIOUSPAGE"
+               value="PREV-1" />
+        <input type="hidden"
+               name="__EVENTVALIDATION"
+               id="__EVENTVALIDATION"
+               value="EV-PAGE1" />
+      </div>
+      <div id="ctl00_ContentPlaceHolder1_up">
+        <input id="ctl00_ContentPlaceHolder1_RadioButtonList2_0"
+               type="radio"
+               name="ctl00$ContentPlaceHolder1$RadioButtonList2"
+               value="0"
+               checked="checked" />
+        <div>
+          <table class="mGrid"
+                 cellspacing="0"
+                 cellpadding="4"
+                 border="0"
+                 id="ctl00_ContentPlaceHolder1_GridView1"
+                 style="color:#333333;
+                        height:100%;
+                        width:80%;
+                        border-collapse:collapse">
+            <tr style="color:White;
+                       background-color:#007CB9;
+                       border-color:#999999;
+                       border-width:0px;
+                       border-style:Solid;
+                       font-size:11pt;
+                       font-weight:bold">
+              <th align="center" valign="middle" scope="col" style="font-size:10pt;">DETAY</th>
+              <th scope="col" style="font-size:10pt;">GTIP</th>
+              <th scope="col" style="font-size:10pt;">EŞYANIN TANIMI</th>
+              <th scope="col" style="font-size:10pt;">GEÇERLİLİK BAŞLAMA TARİHİ</th>
+            </tr>
+            <tr align="center"
+                valign="middle"
+                style="background-color:#EFF3FB;
+                       border-width:1px;
+                       border-style:Solid">
+              <td align="center" valign="middle">
+                <a id="ctl00_ContentPlaceHolder1_GridView1_ctl02_btn"
+                   href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1$ctl02$btn&#39;,&#39;&#39;)">TR060000260028</a>
+              </td>
+              <td>850440839019</td>
+              <td style="font-size:11pt;">SMARTGİFT MARKA SPS-C605S MODE ...</td>
+              <td style="width:20%;">22/12/2026</td>
+            </tr>
+            <tr align="center"
+                valign="middle"
+                style="background-color:White;
+                       border-width:1px;
+                       border-style:Solid">
+              <td align="center" valign="middle">
+                <a id="ctl00_ContentPlaceHolder1_GridView1_ctl03_btn"
+                   href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1$ctl03$btn&#39;,&#39;&#39;)">TR060000260029</a>
+              </td>
+              <td>850440839019</td>
+              <td style="font-size:11pt;">SMARTGİFT MARKA SPS-C3010 MODE ...</td>
+              <td style="width:20%;">22/12/2026</td>
+            </tr>
+            <tr align="center"
+                valign="middle"
+                style="background-color:#EFF3FB;
+                       border-width:1px;
+                       border-style:Solid">
+              <td align="center" valign="middle">
+                <a id="ctl00_ContentPlaceHolder1_GridView1_ctl04_btn"
+                   href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1$ctl04$btn&#39;,&#39;&#39;)">TR350000260083</a>
+              </td>
+              <td>820740109000</td>
+              <td style="font-size:11pt;">&quot;Sakai marka G98734 model Tapp ...</td>
+              <td style="width:20%;">22/12/2026</td>
+            </tr>
+            <tr class="gridview"
+                align="center"
+                style="color:White;
+                       background-color:#006699;
+                       border-color:#999999;
+                       border-width:0px;
+                       border-style:Solid;
+                       font-size:X-Large">
+              <td colspan="4">
+                <table border="0">
+                  <tr>
+                    <td><span>1</span></td>
+                    <td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$2&#39;)"
+                           style="color:White">2</a></td>
+                    <td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$3&#39;)"
+                           style="color:White">3</a></td>
+                    <td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$4&#39;)"
+                           style="color:White">4</a></td>
+                    <td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$5&#39;)"
+                           style="color:White">5</a></td>
+                    <td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$6&#39;)"
+                           style="color:White">6</a></td>
+                    <td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$7&#39;)"
+                           style="color:White">7</a></td>
+                    <td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$8&#39;)"
+                           style="color:White">8</a></td>
+                    <td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$9&#39;)"
+                           style="color:White">9</a></td>
+                    <td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$10&#39;)"
+                           style="color:White">10</a></td>
+                    <td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$11&#39;)"
+                           style="color:White">...</a></td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </form>
+  </body>
+</html>

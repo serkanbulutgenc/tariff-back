@@ -188,6 +188,7 @@ def test_openapi_snapshot_is_current(settings):
     settings.MEMBERSHIP_ENABLED = True
     settings.ADMIN_PANEL_ENABLED = True
     settings.YAZI_ENABLED = True
+    settings.BTB_ENABLED = True
     snapshot = json.loads((ROOT / "openapi.json").read_text())
 
     assert snapshot == json.loads(json.dumps(api.get_openapi_schema())), (

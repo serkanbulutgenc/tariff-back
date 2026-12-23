@@ -3,6 +3,7 @@ from django.contrib import admin
 from ninja import NinjaAPI
 from ninja import Swagger
 
+from apps.btb.api import router as btb_router
 from apps.me.account import router as account_router
 from apps.me.api import router as me_router
 from apps.me.lists import router as lists_router
@@ -38,6 +39,8 @@ class Api(NinjaAPI):
             hidden.append("yonetim/")
         if not settings.YAZI_ENABLED:
             hidden.append("yazilar/")
+        if not settings.BTB_ENABLED:
+            hidden.append("btb/")
         return without_paths(schema, hidden) if hidden else schema
 
 
@@ -56,3 +59,4 @@ api.add_router("me/", account_router)
 api.add_router("yonetim/", yonetim_router)
 api.add_router("yonetim/yazilar/", yazi_router)
 api.add_router("yazilar/", public_yazi_router)
+api.add_router("btb/", btb_router)
