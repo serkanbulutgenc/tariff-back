@@ -62,15 +62,36 @@ def _chunks(items: list[str]):
 
 
 def _warn_if_stale() -> None:
+    """One warning at most: no complete walk lately, or none ever.
+
+    "None ever" counts from the oldest SyncRun, so the first run does not warn
+    and a sync that keeps failing is heard of after three days, not never.
+    """
+    now = timezone.now()
     last = (
         SyncRun.objects.filter(complete=True, finished_at__isnull=False)
         .order_by("-finished_at")
         .values_list("finished_at", flat=True)
         .first()
     )
-    if last is not None and timezone.now() - last > STALE_AFTER:
+    if last is not None:
+        if now - last > STALE_AFTER:
+            sentry_sdk.capture_message(
+                "No complete BTB walk for more than 3 days",
+                level="warning",
+            )
+        return
+    if SyncRun.objects.filter(complete=True).exists():
+        # A complete run that never recorded its end: not "never".
+        return
+    first = (
+        SyncRun.objects.order_by("started_at")
+        .values_list("started_at", flat=True)
+        .first()
+    )
+    if first is not None and now - first > STALE_AFTER:
         sentry_sdk.capture_message(
-            "No complete BTB walk for more than 3 days",
+            "No complete BTB walk yet, and the first run was over 3 days ago",
             level="warning",
         )
 

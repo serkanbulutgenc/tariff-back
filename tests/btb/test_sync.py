@@ -411,6 +411,58 @@ def test_an_incomplete_run_does_not_reset_the_staleness_clock(monkeypatch):
     assert len(messages) == 1
 
 
+def never_complete_run(started_ago, *, outcome="failed"):
+    run = SyncRun.objects.create(finished_at=timezone.now(), outcome=outcome)
+    SyncRun.objects.filter(pk=run.pk).update(
+        started_at=timezone.now() - started_ago,
+    )
+    return run
+
+
+@pytest.fixture
+def messages(monkeypatch):
+    found = []
+    monkeypatch.setattr(
+        sync.sentry_sdk,
+        "capture_message",
+        lambda message, level=None: found.append(message),
+    )
+    return found
+
+
+def test_no_complete_walk_for_over_three_days_since_the_first_run_warns(messages):
+    never_complete_run(timedelta(days=3, hours=1))
+    never_complete_run(timedelta(hours=5))
+
+    sync.run_sync(FakeClient([[row("A")]]))
+
+    assert len(messages) == 1
+    assert "No complete BTB walk yet" in messages[0]
+
+
+def test_no_complete_walk_but_the_first_run_under_three_days_ago_is_quiet(messages):
+    never_complete_run(timedelta(days=2, hours=23))
+
+    sync.run_sync(FakeClient([[row("A")]]))
+
+    assert messages == []
+
+
+def test_the_very_first_run_does_not_warn(messages):
+    sync.run_sync(FakeClient([[row("A")]]))
+
+    assert messages == []
+
+
+def test_never_and_stale_warnings_do_not_come_together(messages):
+    complete_run(ago=timedelta(days=4))
+    never_complete_run(timedelta(days=9))
+
+    sync.run_sync(FakeClient([[row("A")]]))
+
+    assert messages == ["No complete BTB walk for more than 3 days"]
+
+
 # ---- the command ----
 
 
@@ -471,3 +523,29 @@ def test_the_command_passes_dry_run_and_max_pages():
 def test_the_command_refuses_a_max_pages_below_one():
     with pytest.raises(CommandError):
         run_command(FakeClient([]), "--max-pages", "0")
+
+
+def test_the_command_exits_non_zero_after_an_unbelievable_walk():
+    for i in range(10):
+        stored(f"B{i}")
+    complete_run()
+    client = FakeClient([[row("B0"), row("B1")]])
+
+    with pytest.raises(CommandError):
+        run_command(client)
+
+    run = SyncRun.objects.order_by("-id").first()
+    assert (run.outcome, run.complete, run.hidden) == ("incomplete", False, 0)
+    assert dict(Btb.objects.values_list("no", "missing_walks")) == {
+        f"B{i}": 0 for i in range(10)
+    }
+
+
+def test_the_command_exits_zero_after_a_max_pages_run():
+    for i in range(10):
+        stored(f"B{i}")
+    complete_run()
+
+    run_command(FakeClient([[row("B0")], [row("B1")]]), "--max-pages", "1")
+
+    assert SyncRun.objects.order_by("-id").first().outcome == "incomplete"
