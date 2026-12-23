@@ -3,6 +3,7 @@ from django.core.management.base import CommandError
 
 from apps.btb import gtb
 from apps.btb import sync
+from apps.btb.models import Outcome
 
 
 def make_client() -> gtb.GtbClient:
@@ -48,3 +49,9 @@ class Command(BaseCommand):
             f"Changed: {result.changed}, Hidden: {result.hidden}, "
             f"Failed details: {result.failed_details}",
         )
+        if result.outcome == Outcome.INCOMPLETE and max_pages is None:
+            # An unbelievable walk (under half the rows of the last complete
+            # one) is written as incomplete and is not a success: cron must not
+            # ping. A --max-pages run is incomplete on purpose and exits 0.
+            msg = "The BTB walk was not believed (too few rows); nothing was hidden."
+            raise CommandError(msg)
