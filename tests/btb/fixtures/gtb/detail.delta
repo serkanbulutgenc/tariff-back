@@ -1,0 +1,94 @@
+1|#||4|9812|updatePanel|ctl00_ContentPlaceHolder1_up|
+<div>
+			<table class="mGrid" cellspacing="0" cellpadding="4" border="0" id="ctl00_ContentPlaceHolder1_GridView1" style="color:#333333;height:100%;width:80%;border-collapse:collapse;">
+			<tr style="color:White;background-color:#007CB9;border-color:#999999;border-width:0px;border-style:Solid;font-size:11pt;font-weight:bold;">
+				<th align="center" valign="middle" scope="col" style="font-size:10pt;">DETAY</th><th scope="col" style="font-size:10pt;">GTIP</th><th scope="col" style="font-size:10pt;">EŞYANIN TANIMI</th><th scope="col" style="font-size:10pt;">GEÇERLİLİK BAŞLAMA TARİHİ</th>
+			</tr><tr align="center" valign="middle" style="background-color:#EFF3FB;border-width:1px;border-style:Solid;">
+				<td align="center" valign="middle">
+                                                                    <a id="ctl00_ContentPlaceHolder1_GridView1_ctl02_btn" href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1$ctl02$btn&#39;,&#39;&#39;)">TR060000260028</a>
+                                                                </td><td>850440839019</td><td style="font-size:11pt;">SMARTGİFT MARKA SPS-C605S MODE ...</td><td style="width:20%;">22/12/2026</td>
+			</tr><tr align="center" valign="middle" style="background-color:White;border-width:1px;border-style:Solid;">
+				<td align="center" valign="middle">
+                                                                    <a id="ctl00_ContentPlaceHolder1_GridView1_ctl03_btn" href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1$ctl03$btn&#39;,&#39;&#39;)">TR060000260029</a>
+                                                                </td><td>850440839019</td><td style="font-size:11pt;">SMARTGİFT MARKA SPS-C3010 MODE ...</td><td style="width:20%;">22/12/2026</td>
+			</tr><tr class="gridview" align="center" style="color:White;background-color:#006699;border-color:#999999;border-width:0px;border-style:Solid;font-size:X-Large;">
+				<td colspan="4"><table border="0">
+					<tr>
+						<td><span>1</span></td><td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$2&#39;)" style="color:White;">2</a></td><td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$3&#39;)" style="color:White;">3</a></td><td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$4&#39;)" style="color:White;">4</a></td><td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$5&#39;)" style="color:White;">5</a></td><td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$6&#39;)" style="color:White;">6</a></td><td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$7&#39;)" style="color:White;">7</a></td><td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$8&#39;)" style="color:White;">8</a></td><td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$9&#39;)" style="color:White;">9</a></td><td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$10&#39;)" style="color:White;">10</a></td><td><a href="javascript:__doPostBack(&#39;ctl00$ContentPlaceHolder1$GridView1&#39;,&#39;Page$11&#39;)" style="color:White;">...</a></td>
+					</tr>
+				</table></td>
+			</tr>
+		</table>
+</div>
+<div id="ctl00_ContentPlaceHolder1_pnlKayitEkle">
+<table cellpadding="2" cellspacing="3" border="0" style="width: 100%; background-color: #f2f7ff">
+
+                                                    <tr>
+                                                        <td style="width: 269px; text-align: left;">
+
+                                                            <span id="ctl00_ContentPlaceHolder1_lblBtbBaslik" style="color:#003366;font-size:12pt;font-weight:bold;text-align: left">BTB Numarası:</span>
+
+                                                        </td>
+                                                        <td style="text-align: left;">&nbsp;
+                                                                        <span id="ctl00_ContentPlaceHolder1_lblBtbNo" style="color:#003366;font-size:12pt;font-weight:normal;text-align: left">TR350000260084</span>
+                                                        </td>
+                                                    </tr>
+
+                                                    <tr>
+                                                        <td style="text-align: left; height: 3px; width: 269px;">
+                                                            <strong>
+                                                                <span id="ctl00_ContentPlaceHolder1_lblGtipBaslik" style="color:#003366;font-size:12pt;font-weight:bold;text-align: left">Gtip No:</span>
+                                                            </strong>
+                                                        </td>
+                                                        <td style="text-align: left; height: 3px;">&nbsp;
+                                                                        <span id="ctl00_ContentPlaceHolder1_lblGtip" style="color:#003366;font-size:12pt;font-weight:normal;text-align: left">851679700000</span>
+                                                        </td>
+
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="text-align: left; height: 26px;" colspan="2">
+
+                                                            <span id="ctl00_ContentPlaceHolder1_lblGbastarBaslik" style="color:#003366;font-size:11pt;font-weight:bold;text-align: left">Geçerlilik Bşg.Tarihi:</span>
+
+                                                            <span id="ctl00_ContentPlaceHolder1_lblGbastar" style="color:#003366;font-size:12pt;font-weight:normal;text-align: left; padding-left: 2px">21/12/2026</span>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="height: 7px; text-align: left; width: 269px;">&nbsp;</td>
+                                                        <td style="height: 7px; text-align: left">&nbsp;</td>
+                                                    </tr>
+                                                    <tr style="vertical-align: top">
+                                                        <td style="text-align: left" colspan="2">
+
+                                                            <span id="ctl00_ContentPlaceHolder1_lblSingerBaslik" style="color:#003366;font-size:12pt;font-weight:bold;text-align: left">Sınıflandırmanın Gerekçesi:</span>
+
+                                                        </td>
+                                                    </tr>
+                                                    <tr style="vertical-align: top">
+                                                        <td colspan="2">
+                                                            <span id="ctl00_ContentPlaceHolder1_lblSinger" style="display:inline-block;color:#153051;font-size:12pt;font-weight:normal;width:100%;word-wrap: normal; word-break: break-all; text-align: left">Türk Gümrük Tarife Cetveli İzahnamesi’nin 8516 tarife pozisyonu açıklama notları, Tarifenin Yorumuna İlişkin Genel Kurallar 1,3-b, 6 </span>
+                                                        </td>
+                                                    </tr>
+                                                    <tr style="vertical-align: top">
+                                                        <td style="text-align: left;" colspan="2"></td>
+                                                    </tr>
+                                                    <tr style="vertical-align: top">
+                                                        <td colspan="2" style="text-align: left;">
+
+                                                            <span id="ctl00_ContentPlaceHolder1_lblEstanimBaslik" style="color:#153051;font-size:12pt;font-weight:bold;text-align: left">Eşyanın Tanımı:</span>
+
+                                                        </td>
+                                                    </tr>
+                                                    <tr style="vertical-align: top">
+                                                        <td colspan="2" style="height: 24px">
+                                                            <span id="ctl00_ContentPlaceHolder1_lblEstanim" style="display:inline-block;color:#153051;font-size:11pt;font-weight:normal;width:100%;word-wrap: normal; word-break: break-all; text-align: left">EYLYS Eye Care Kit-Model ECKW. 1 adet usb kablodan, göze takılan ısıtıcı maskeden, masaj rulosundan oluşturmaktadır. Isıtıcı maskenin verdiği ısı ile dokuları harekete geçirerek gözün dinlenmesini ve nemlenmesini sağlamakta olup masaj rulosu ise bu etkiyi artırmaya yardımcı olmaktadır.</span>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="width: 269px; text-align: left; height: 26px;"></td>
+                                                        <td style="text-align: left; width: 310px; height: 26px;"></td>
+                                                    </tr>
+
+                                                </table>
+</div>
+|0|hiddenField|__EVENTTARGET||0|hiddenField|__EVENTARGUMENT||0|hiddenField|__LASTFOCUS||9|hiddenField|__VIEWSTATE|VS-DETAIL|8|hiddenField|__VIEWSTATEGENERATOR|F4E08BFD|1|hiddenField|__SCROLLPOSITIONX|0|1|hiddenField|__SCROLLPOSITIONY|0|6|hiddenField|__PREVIOUSPAGE|PREV-1|9|hiddenField|__EVENTVALIDATION|EV-DETAIL|0|asyncPostBackControlIDs|||0|postBackControlIDs|||30|updatePanelIDs||tctl00$ContentPlaceHolder1$up,|0|childUpdatePanelIDs|||29|panelsToRefreshIDs||ctl00$ContentPlaceHolder1$up,|2|asyncPostBackTimeout||90|8|formAction||./Btbler|
