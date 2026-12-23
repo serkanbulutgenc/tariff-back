@@ -604,6 +604,22 @@ def test_only_the_gtb_host_is_fetched():
         gtb.http_fetch("http://uygulama.gtb.gov.tr/BTBBasvuru/Btbler")
 
 
+def test_the_user_agent_is_a_browser_to_aspnet_and_still_says_what_we_are():
+    # Without the Mozilla prefix GTB refuses the page-2 postback: ASP.NET reads
+    # the User-Agent to decide that partial rendering is supported.
+    assert gtb.USER_AGENT.startswith("Mozilla/5.0 (compatible; ")
+    assert f"{gtb.BOT_NAME}/" in gtb.USER_AGENT
+
+
+def test_robots_txt_is_asked_about_our_own_name_not_mozilla(site):
+    site.robots = b"User-agent: mozilla\nDisallow: /\n"
+    site.client().first_page()
+
+    site.robots = b"User-agent: tariff-btb-reader\nDisallow: /\n"
+    with pytest.raises(gtb.RobotsDisallowedError):
+        site.client().first_page()
+
+
 def test_the_user_agent_says_what_we_are_and_nothing_personal():
     assert "once a day" in gtb.USER_AGENT
     assert "@" not in gtb.USER_AGENT
