@@ -38,7 +38,15 @@ ROBOTS_URL = f"{BASE}/robots.txt"
 DELAY_SECONDS = 3.0
 RETRY_PAUSE_SECONDS = 5.0
 TIMEOUT_SECONDS = 20
-USER_AGENT = "tariff-btb-reader/1.0 (once a day, public BTB list only)"
+# Our own name: the one robots.txt is asked about.
+BOT_NAME = "tariff-btb-reader"
+# The "Mozilla/5.0 (compatible; ...)" shape is how a bot names itself and is still
+# a browser to ASP.NET. Without it GTB's UpdatePanel refuses the page-2 postback
+# ("ScriptManager.SupportsPartialRendering ... false": the capabilities come from
+# the User-Agent). Seen on the real site, not in the saved pages.
+USER_AGENT = (
+    f"Mozilla/5.0 (compatible; {BOT_NAME}/1.0; once a day, public BTB list only)"
+)
 MAX_BYTES = 5_000_000
 # What the list shows per page; a full page with no pager is not believed.
 PAGE_SIZE = 20
@@ -535,7 +543,7 @@ class GtbClient:
             return
         robots = RobotFileParser()
         robots.parse(decode(raw).splitlines())
-        if not robots.can_fetch(USER_AGENT, LIST_URL):
+        if not robots.can_fetch(BOT_NAME, LIST_URL):
             msg = "robots.txt does not allow reading the list"
             raise RobotsDisallowedError(msg)
 
