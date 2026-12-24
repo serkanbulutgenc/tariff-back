@@ -1339,12 +1339,17 @@
             },
             "title": "Results",
             "type": "array"
+          },
+          "similar": {
+            "title": "Similar",
+            "type": "boolean"
           }
         },
         "required": [
           "count",
           "page",
           "page_size",
+          "similar",
           "results"
         ],
         "title": "SearchOut",
