@@ -17,4 +17,6 @@ class SearchOut(Schema):
     count: int
     page: int
     page_size: int
+    # Nothing matched as typed: these allow for typos.
+    similar: bool
     results: list[SearchResult]

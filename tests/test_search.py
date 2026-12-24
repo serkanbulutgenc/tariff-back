@@ -139,6 +139,7 @@ def test_a_result_carries_level_code_and_ancestor_path(client, published):
         "count": 1,
         "page": 1,
         "page_size": 20,
+        "similar": False,
         "results": [
             {
                 "code": "010129100000",
@@ -153,6 +154,84 @@ def test_a_result_carries_level_code_and_ancestor_path(client, published):
             },
         ],
     }
+
+
+@pytest.mark.parametrize("query", ["kahv", "KAHV"])
+def test_a_half_typed_word_finds_results(client, published, query):
+    body = search(client, query)
+
+    assert codes(body) == ["09", "0902", "090210000000"]
+    assert body["similar"] is False
+
+
+def test_only_the_last_word_may_be_half_typed(client, published):
+    assert codes(search(client, "atlar damız")) == ["010121000000"]
+    assert search(client, "damız atlar")["count"] == 0
+
+
+def test_a_whole_match_comes_before_a_half_typed_one(client, published):
+    # "at" is "Atlar", and only the beginning of "atlanan".
+    found = codes(search(client, "at"))
+
+    assert found[0] == "0101"
+    assert found.index("010129900000") < found.index("010200")
+
+
+def test_a_typo_finds_similar_results(client, published):
+    body = search(client, "kahbe")
+
+    assert body["similar"] is True
+    assert set(codes(body)) == {"09", "0902", "090210000000"}
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [("0902 çay", ["0902", "090210000000"]), ("0101.29 inek", ["010129100000"])],
+)
+def test_words_are_searched_within_a_leading_code(client, published, query, expected):
+    body = search(client, query)
+
+    assert codes(body) == expected
+    assert body["similar"] is False
+
+
+def test_a_typo_within_a_leading_code_stays_within_it(client, published):
+    body = search(client, "0101 eşekker")
+
+    assert body["similar"] is True
+    assert codes(body)
+    assert all(code.startswith("0101") for code in codes(body))
+
+
+def test_a_leading_number_can_be_part_of_a_goods_name(client, tmp_path):
+    publish_synthetic(tree=renamed_tree(tmp_path, "1000 cc motorlar"))
+
+    # The section by its name, then everything under it by the path.
+    assert codes(search(client, "1000 cc motorlar"))[0] == "1"
+    # Another number is not a typo of this one.
+    assert search(client, "2000 cc motorlar")["count"] == 0
+
+
+def test_a_wrong_code_has_no_similar_results(client, published):
+    body = search(client, "0101.29.10.00.01")
+
+    assert (body["count"], body["similar"]) == (0, False)
+
+
+def test_similar_results_are_paged(client, published):
+    first = search(client, "boş fasılx")
+    second = search(client, "boş fasılx", page=2)
+
+    assert first["similar"] is second["similar"] is True
+    assert first["count"] == second["count"] > 40
+    assert not set(codes(first)) & set(codes(second))
+
+
+def test_a_page_past_the_end_stays_the_same_search(client, published):
+    body = search(client, "boş fasıl", page=5000)
+
+    assert body["count"] > 40
+    assert (body["similar"], body["results"]) == (False, [])
 
 
 def test_sections_are_found_by_name_and_identified_by_number(client, published):
@@ -263,3 +342,69 @@ def test_old_indexes_of_a_year_do_not_pile_up(es, settings):
 
     indexes = es.indices.get(index=f"{settings.SEARCH_INDEX_PREFIX}-2026-*")
     assert len(indexes) <= 2
+
+
+GOODS = [
+    "Taze domatesler",
+    "Bisikletler",
+    "Buzdolapları",
+    "Ayakkabılar",
+    "Zeytinyağı",
+    "Pamuk iplikleri",
+    "Elektrikli çamaşır makineleri",
+    "Güneş gözlükleri",
+    "Ahşap mobilyalar",
+    "Bal",
+]
+
+
+def goods_tree(tmp_path):
+    """The synthetic tree, with everyday goods names on some empty chapters."""
+    document = json.loads(TREE.read_text())
+    names = iter(GOODS)
+
+    def rename(value):
+        if isinstance(value, dict):
+            data = value.get("data", {})
+            if data.get("name", "").startswith("Sentetik boş fasıl"):
+                data["name"] = next(names, data["name"])
+            value = list(value.values())
+        if isinstance(value, list):
+            for item in value:
+                rename(item)
+
+    rename(document)
+    path = tmp_path / "tree.json"
+    path.write_text(json.dumps(document))
+    return path
+
+
+@pytest.mark.parametrize(
+    ("query", "name", "similar"),
+    [
+        ("domat", "Taze domatesler", False),
+        ("domates", "Taze domatesler", False),
+        ("bisik", "Bisikletler", False),
+        ("zeytiny", "Zeytinyağı", False),
+        ("pamuk ipl", "Pamuk iplikleri", False),
+        ("çamaşır makinesi", "Elektrikli çamaşır makineleri", False),
+        ("gunes gozlu", "Güneş gözlükleri", False),
+        ("bal", "Bal", False),
+        ("domatez", "Taze domatesler", True),
+        ("bisiklat", "Bisikletler", True),
+        ("pamk", "Pamuk iplikleri", True),
+        ("mobliya", "Ahşap mobilyalar", True),
+        # The stem changes: "buzdolap" to "buzdolabı".
+        ("buzdolabı", "Buzdolapları", None),
+        ("ayakabı", "Ayakkabılar", None),
+    ],
+)
+def test_everyday_goods_names(client, tmp_path, query, name, similar):
+    publish_synthetic(tree=goods_tree(tmp_path))
+
+    body = search(client, query)
+
+    assert body["count"]
+    assert body["results"][0]["name"] == name
+    if similar is not None:
+        assert body["similar"] is similar
