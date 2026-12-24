@@ -31,6 +31,7 @@ FIELD_WEIGHTS = {"name": 6, "name.folded": 3, "path": 2, "path.folded": 1}
 # A word that only begins like a half-typed one is worth less than any whole
 # match. Folded fields only: a half-typed word cannot be stemmed reliably.
 PREFIX_WEIGHTS = {"name.folded": 0.5, "path.folded": 0.25}
+STEMMED_FIELDS = ("name", "path")
 
 
 class SearchUnavailableError(Exception):
@@ -152,11 +153,18 @@ def _word(word: str, *, last: bool, fuzzy: bool) -> dict:
         ]
     if fuzzy and _may_be_mistyped(word):
         # Scored by Elasticsearch, so that a closer word comes first.
+        queries += [_fuzzy(field, word) for field in FIELD_WEIGHTS]
+        # Also the word as typed against the stems: stemming a misspelling can
+        # mangle it, and unstemmed it is too far from a plural goods name.
         queries += [
-            {"match": {field: {"query": word, "fuzziness": "AUTO", "boost": weight}}}
-            for field, weight in FIELD_WEIGHTS.items()
+            _fuzzy(field, word, analyzer="turkish_folded") for field in STEMMED_FIELDS
         ]
     return {"dis_max": {"queries": queries}}
+
+
+def _fuzzy(field: str, word: str, **options: str) -> dict:
+    match = {"query": word, "fuzziness": "AUTO", "boost": FIELD_WEIGHTS[field]}
+    return {"match": {field: match | options}}
 
 
 def _constant(query: dict, weight: float) -> dict:
