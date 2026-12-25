@@ -179,6 +179,30 @@
         "title": "BtbOut",
         "type": "object"
       },
+      "ByHand": {
+        "description": "Which fields were edited by hand: an import does not replace them.",
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "boolean"
+          },
+          "legal_limit": {
+            "title": "Legal Limit",
+            "type": "boolean"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "description",
+          "unit",
+          "legal_limit"
+        ],
+        "title": "ByHand",
+        "type": "object"
+      },
       "Calculation": {
         "description": "Without a calculable rate there are no lines, and ``raw`` explains why.",
         "properties": {
@@ -560,6 +584,324 @@
         "title": "ExportedList",
         "type": "object"
       },
+      "ItemIn": {
+        "description": "Send only what changes. Null (or empty text) clears a field.",
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 200000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "legal_limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Limit"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Unit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "ItemIn",
+        "type": "object"
+      },
+      "ItemOut": {
+        "properties": {
+          "ancestors": {
+            "items": {
+              "$ref": "#/components/schemas/Ancestor"
+            },
+            "title": "Ancestors",
+            "type": "array"
+          },
+          "by_hand": {
+            "$ref": "#/components/schemas/ByHand"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "editable": {
+            "title": "Editable",
+            "type": "boolean"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "edited_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited By"
+          },
+          "edition": {
+            "title": "Edition",
+            "type": "integer"
+          },
+          "has_description": {
+            "title": "Has Description",
+            "type": "boolean"
+          },
+          "is_leaf": {
+            "title": "Is Leaf",
+            "type": "boolean"
+          },
+          "legal_limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Limit"
+          },
+          "level": {
+            "enum": [
+              "section",
+              "chapter",
+              "heading",
+              "subheading",
+              "gtip"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "section_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section No"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Unit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "level",
+          "code",
+          "section_no",
+          "name",
+          "is_leaf",
+          "has_description",
+          "unit",
+          "legal_limit",
+          "edited_at",
+          "edition",
+          "editable",
+          "ancestors",
+          "description",
+          "by_hand",
+          "edited_by"
+        ],
+        "title": "ItemOut",
+        "type": "object"
+      },
+      "ItemPage": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "editable": {
+            "title": "Editable",
+            "type": "boolean"
+          },
+          "edition": {
+            "title": "Edition",
+            "type": "integer"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ItemSummary"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "edition",
+          "editable",
+          "count",
+          "page",
+          "page_size",
+          "results"
+        ],
+        "title": "ItemPage",
+        "type": "object"
+      },
+      "ItemSummary": {
+        "description": "A Bölüm has ``section_no``; every other item has ``code``.",
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "has_description": {
+            "title": "Has Description",
+            "type": "boolean"
+          },
+          "is_leaf": {
+            "title": "Is Leaf",
+            "type": "boolean"
+          },
+          "legal_limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Limit"
+          },
+          "level": {
+            "enum": [
+              "section",
+              "chapter",
+              "heading",
+              "subheading",
+              "gtip"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "section_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section No"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Unit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "level",
+          "code",
+          "section_no",
+          "name",
+          "is_leaf",
+          "has_description",
+          "unit",
+          "legal_limit",
+          "edited_at"
+        ],
+        "title": "ItemSummary",
+        "type": "object"
+      },
       "JobIn": {
         "properties": {
           "dry_run": {
@@ -569,7 +911,8 @@
           "kind": {
             "enum": [
               "tree",
-              "rates"
+              "rates",
+              "items"
             ],
             "title": "Kind",
             "type": "string"
@@ -602,6 +945,10 @@
             "title": "Groups",
             "type": "integer"
           },
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          },
           "rates": {
             "title": "Rates",
             "type": "integer"
@@ -614,7 +961,8 @@
         "required": [
           "tree",
           "rates",
-          "groups"
+          "groups",
+          "items"
         ],
         "title": "Limits",
         "type": "object"
@@ -695,6 +1043,17 @@
             "title": "Code",
             "type": "string"
           },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
           "edition": {
             "title": "Edition",
             "type": "integer"
@@ -702,6 +1061,17 @@
           "is_leaf": {
             "title": "Is Leaf",
             "type": "boolean"
+          },
+          "legal_limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Limit"
           },
           "level": {
             "enum": [
@@ -730,6 +1100,16 @@
               }
             ],
             "title": "Rates"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Unit"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -737,6 +1117,7 @@
           "code",
           "level",
           "name",
+          "description",
           "is_leaf",
           "ancestors",
           "children"
@@ -1404,6 +1785,17 @@
             "title": "Children",
             "type": "array"
           },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
           "edition": {
             "title": "Edition",
             "type": "integer"
@@ -1421,6 +1813,7 @@
           "edition",
           "no",
           "name",
+          "description",
           "children"
         ],
         "title": "SectionDetail",
@@ -1508,6 +1901,7 @@
             "enum": [
               "tree",
               "rates",
+              "items",
               "publish",
               "rollback"
             ],
@@ -1622,6 +2016,7 @@
             "enum": [
               "tree",
               "rates",
+              "items",
               "publish",
               "rollback"
             ],
@@ -1688,6 +2083,45 @@
         "title": "TariffJobOut",
         "type": "object"
       },
+      "Unit": {
+        "description": "The closed list of Ölçü Birimi. \"Birim yok\" is a value; blank is not filled.",
+        "enum": [
+          "Adet",
+          "100 Adet",
+          "1000 Adet",
+          "Çift",
+          "Baş",
+          "Hücre adedi",
+          "Metre",
+          "m2",
+          "m3",
+          "1000 m3",
+          "Litre",
+          "Litre saf alkol (%100)",
+          "Gram",
+          "Karat",
+          "Gram fissile izotop",
+          "Kg N",
+          "Kg K2O",
+          "Kg KOH",
+          "Kg NaOH",
+          "Kg P2O5",
+          "Kg H2O2",
+          "Kg U",
+          "Kg metil amin",
+          "Kg %90 kuru ürün",
+          "Kg net kurutulmuş ağırlık",
+          "Kg kolin klorür",
+          "1000 kWh",
+          "TJ",
+          "GT",
+          "ct/l",
+          "t CO2",
+          "Birim yok"
+        ],
+        "title": "Unit",
+        "type": "string"
+      },
       "UploadOut": {
         "properties": {
           "created_at": {
@@ -1709,6 +2143,17 @@
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "items_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items Size"
           },
           "rates_size": {
             "anyOf": [
@@ -1738,7 +2183,8 @@
           "created_at",
           "tree_size",
           "rates_size",
-          "groups_size"
+          "groups_size",
+          "items_size"
         ],
         "title": "UploadOut",
         "type": "object"
@@ -4152,6 +4598,517 @@
         ]
       }
     },
+    "/api/v1/yonetim/tarife/kalemler/": {
+      "get": {
+        "description": "Bölümler and coded nodes in tree order; the filters combine.\n\n``parent_section`` or ``parent_code`` gives what is directly under it, and\n``level=section`` the top. ``empty`` lists the items the field applies to that\nhave no value: unit and limit, GTİPs only.",
+        "operationId": "list_tariff_items",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "edition",
+            "required": true,
+            "schema": {
+              "maximum": 2200,
+              "minimum": 2000,
+              "title": "Edition",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "empty",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "description",
+                    "unit",
+                    "legal_limit"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Empty"
+            }
+          },
+          {
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "section",
+                    "chapter",
+                    "heading",
+                    "subheading",
+                    "gtip"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Level"
+            }
+          },
+          {
+            "in": "query",
+            "name": "parent_section",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Parent Section"
+            }
+          },
+          {
+            "in": "query",
+            "name": "parent_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{1,12}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Parent Code"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 100000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemPage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "List Items",
+        "tags": [
+          "yonetim",
+          "yonetim"
+        ]
+      }
+    },
+    "/api/v1/yonetim/tarife/kalemler/{year}/bolum/{no}/": {
+      "get": {
+        "operationId": "get_tariff_section_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "maximum": 2200,
+              "minimum": 2000,
+              "title": "Year",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "no",
+            "required": true,
+            "schema": {
+              "maximum": 99,
+              "minimum": 1,
+              "title": "No",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Get Section Item",
+        "tags": [
+          "yonetim",
+          "yonetim"
+        ]
+      },
+      "patch": {
+        "operationId": "update_tariff_section_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "maximum": 2200,
+              "minimum": 2000,
+              "title": "Year",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "no",
+            "required": true,
+            "schema": {
+              "maximum": 99,
+              "minimum": 1,
+              "title": "No",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Update Section Item",
+        "tags": [
+          "yonetim",
+          "yonetim"
+        ]
+      }
+    },
+    "/api/v1/yonetim/tarife/kalemler/{year}/kod/{code}/": {
+      "get": {
+        "operationId": "get_tariff_code_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "maximum": 2200,
+              "minimum": 2000,
+              "title": "Year",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{1,12}$",
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Get Code Item",
+        "tags": [
+          "yonetim",
+          "yonetim"
+        ]
+      },
+      "patch": {
+        "operationId": "update_tariff_code_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "maximum": 2200,
+              "minimum": 2000,
+              "title": "Year",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{1,12}$",
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Update Code Item",
+        "tags": [
+          "yonetim",
+          "yonetim"
+        ]
+      }
+    },
     "/api/v1/yonetim/tarife/yayinlar/": {
       "post": {
         "description": "Make an edition current: a Taslak Sürüm is published, an earlier one is\nmade current again (the rollback). The worker does it, as the command does.\n\nAsked for with the year typed and a fresh code of the authenticator app.",
@@ -4262,6 +5219,18 @@
                       }
                     ],
                     "title": "Groups"
+                  },
+                  "items": {
+                    "anyOf": [
+                      {
+                        "format": "binary",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Items"
                   },
                   "rates": {
                     "anyOf": [

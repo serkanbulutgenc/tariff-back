@@ -10,6 +10,8 @@ from typing import TYPE_CHECKING
 
 from django.db import transaction
 
+from .items import carry_over
+from .items import lost_hand_edits
 from .models import Edition
 from .models import Node
 from .validation import Report
@@ -46,6 +48,8 @@ def import_tariff(
         report.error(Rule.EDITION, _read_only(year))
     if report.errors:
         raise TariffImportError(report)
+    for message in lost_hand_edits(nodes, year):
+        report.warn(Rule.LOST_EDITS, message)
     if not dry_run:
         _write(nodes, year)
     return len(nodes), report
@@ -58,10 +62,13 @@ def _write(nodes: list[Node], year: int) -> None:
     if edition and edition.published_at:
         raise TariffImportError(_rejection(Rule.EDITION, _read_only(year)))
     if edition:
+        # Read before the nodes go, in the same transaction.
+        carry_over(nodes, edition)
         # Deleting through the queryset keeps treebeard out of the cascade.
         Node.objects.filter(edition=edition).delete()
     else:
         edition = Edition.objects.create(year=year)
+        carry_over(nodes, edition)
     _place_after_existing_roots(nodes)
     for node in nodes:
         node.edition = edition

@@ -8,7 +8,18 @@ from django.db import models
 from apps.jobs.models import Job
 
 # Fixed names on disk: the client's own never reach a path or a report.
-FILE_NAMES = {"tree": "tree.json", "rates": "rates.csv", "groups": "groups.csv"}
+FILE_NAMES = {
+    "tree": "tree.json",
+    "rates": "rates.csv",
+    "groups": "groups.csv",
+    "items": "items.csv",
+}
+# The files each kind of import reads.
+NEEDED_FILES = {
+    "tree": ["tree"],
+    "rates": ["rates", "groups"],
+    "items": ["items"],
+}
 
 
 class TariffUpload(models.Model):
@@ -20,6 +31,7 @@ class TariffUpload(models.Model):
     tree_size = models.PositiveIntegerField(null=True, blank=True)
     rates_size = models.PositiveIntegerField(null=True, blank=True)
     groups_size = models.PositiveIntegerField(null=True, blank=True)
+    items_size = models.PositiveIntegerField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at", "-pk"]
@@ -44,6 +56,8 @@ class TariffJob(models.Model):
     class Kind(models.TextChoices):
         TREE = "tree", "Tarife ağacı"
         RATES = "rates", "Oranlar"
+        # May also write to the Geçerli Sürüm (ADR 0005).
+        ITEMS = "items", "Kalem bilgileri"
         # tariff-infra#109: no files, no dump; a Taslak Sürüm made Geçerli, or a
         # published one made Geçerli again.
         PUBLISH = "publish", "Yayınlama"

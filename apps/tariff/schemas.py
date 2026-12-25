@@ -2,6 +2,9 @@ from typing import Literal
 
 from ninja import Schema
 
+# ninja reads it at runtime.
+from .models import Unit  # noqa: TC001
+
 CodedLevel = Literal["chapter", "heading", "subheading", "gtip"]
 
 
@@ -49,6 +52,8 @@ class SectionDetail(Schema):
     edition: int
     no: int
     name: str
+    # Açıklama, markdown; null while there is none.
+    description: str | None
     children: list[Child]
 
 
@@ -87,12 +92,18 @@ class NodeDetail(Schema):
     code: str
     level: CodedLevel
     name: str
+    # Açıklama, markdown; null while there is none.
+    description: str | None
     is_leaf: bool
     # From the section down to the parent.
     ancestors: list[Ancestor]
     children: list[Child]
     # Only a GTİP has this field.
     rates: list[Rate] | None = None
+    # Only a GTİP has these two; null while not filled in. "Birim yok" is a value.
+    unit: Unit | None = None
+    # Kanuni Vergi Haddi, percent as decimal text. Information only.
+    legal_limit: str | None = None
 
 
 class CalculationIn(Schema):

@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from dataclasses import field
 from enum import StrEnum
 
+from .items import clean_description
 from .models import Level
 from .models import Node
 
@@ -77,6 +78,7 @@ class Rule(StrEnum):
     SECTION_NO = "Bölüm No"
     CHILDLESS_GROUPING = "Alt satırı olmayan Gruplama Satırı"
     RESERVED_EMPTY = "Saklı tutulan Fasıl boş"
+    LOST_EDITS = "Elle düzeltmesi olan kalem yeni ağaçta yok; düzeltme silinir"
     # Rates import.
     CSV_FORMAT = "CSV biçimi"
     GROUP = "Menşe Grubu sözlüğü"
@@ -86,6 +88,10 @@ class Rule(StrEnum):
     RATE_VALUE = "Oran alanları"
     MISSING_GENERAL = "DU satırı olmayan GTİP"
     UNUSED_GROUP = "Kullanılmayan Menşe Grubu"
+    # Items import.
+    ITEM_ROW = "Kalem satırı"
+    ITEM_VALUE = "Kalem değeri"
+    DUPLICATE_ITEM = "Tekrar eden kalem"
 
 
 @dataclass(frozen=True)
@@ -321,7 +327,7 @@ def _node(row: _Row, *, parent: Node | None, position: int, section_no) -> Node:
         code="" if row.level == Level.SECTION else row.code,
         section_no=section_no,
         name=row.data.get("name"),
-        description_detail=row.data.get("description_detail") or "",
+        description_detail=clean_description(row.data.get("description_detail")),
         leaf=row.data.get("is_leaf"),
     )
 
