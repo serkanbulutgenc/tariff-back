@@ -300,3 +300,45 @@ def test_nothing_is_written_when_a_source_cannot_be_read(tmp_path, capsys):
 
     assert not out.exists()
     assert "belongs to no GTİP" in capsys.readouterr().err
+
+
+def test_numbers_are_shown_as_written_and_lines_stay_apart():
+    """A markdown ordered list would renumber 3, 5 as 3, 4."""
+    text = notes(
+        ["Notlar"],
+        ["  3. Üçüncü not, satırın sonuna kadar uzanan uzunca bir cümle ile biter."],
+        ["5. Beşinci not."],
+        ["Kısa satırdan sonra yeni bir cümle."],
+        ["(i)Birinci;"],
+        ["(ii)İkinci:"],
+        ["- % 0,6 dan az karbon ve"],
+        ["  % 0,7 veya daha fazla silisyum ve"],
+        ["  % 4 veya daha fazla tungsten."],
+    )
+
+    assert text.split("\n\n") == [
+        "### Notlar",
+        "3\\. Üçüncü not, satırın sonuna kadar uzanan uzunca bir cümle ile biter.",
+        "5\\. Beşinci not.",
+        "Kısa satırdan sonra yeni bir cümle.",
+        "(i)Birinci;",
+        "(ii)İkinci:",
+        (
+            "- % 0,6 dan az karbon ve\\\n% 0,7 veya daha fazla silisyum ve\\\n"
+            "% 4 veya daha fazla tungsten."
+        ),
+    ]
+
+
+def test_a_table_drawn_with_spaces():
+    text = notes(
+        ["Notlar"],
+        ["RENK (C)    0    0,5  1    1,5  2    7,5  ve üzeri"],
+        ["AKIŞ-I      4    4    4    5,4  9    2650"],
+    )
+
+    assert text.split("\n\n")[1].split("\n") == [
+        "| RENK (C) | 0 | 0,5 | 1 | 1,5 | 2 | 7,5 ve üzeri |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| AKIŞ-I | 4 | 4 | 4 | 5,4 | 9 | 2650 |",
+    ]

@@ -18,12 +18,24 @@ HEADING = re.compile(r"(?:(?:Alt [Pp]ozisyon|Ek) )?[Nn]ot(?:u|lar|ları)? ?:?")
 CELL_MARKER = re.compile(r"\d{1,2}\.|\(\w{1,3}\)|-")
 # A numbered or bulleted item: "1.", "(a)", "(ij)", "a)", "-".
 MARKER = re.compile(
-    r"(?P<number>\d{1,2} ?\.(?!\d))|\((?:\d{1,2}|\w|ij|[ivx]+|[IVX]+) ?\)(?=\s|$)"
+    r"(?P<number>\d{1,2} ?\.(?!\d))"
+    r"|\((?:\d{1,2}|\w|ij|[ivx]+|[IVX]+) ?\)(?=\s|$|[A-ZÇĞİÖŞÜ0-9])"
     r"|[a-z]\)(?=\s)|-(?=\s|[^\W\d])",
 )
 # What follows a marker when it is a reference that wrapped onto a new line.
 REFERENCE = re.compile(r"\s*(?:ve |veya |ila |bend|numaral|şık|fıkra|nolu |no\.)")
 NUMBER_REFERENCE = re.compile(r"\s*(?:[Ff]as[ıi]?l|[Bb]ölüm|notu)")
+# A row of a table drawn with spaces: a label, then six or more numbers.
+SPACED_ROW = re.compile(
+    r"\s*(?P<label>\D.*?)\s{2,}(?P<values>\d[\d,]*(?:\s+\d[\d,]*){5,})"
+    r"(?P<tail>\s+ve üzeri)?\s*",
+)
+# A list of amounts under a dash, one to a line and with no marker of its own.
+AMOUNT = re.compile(r"% ?\d")
+AMOUNT_BEFORE = ("; veya", " ve", ";")
+# A line this much shorter than the sheet's widest, beyond the next word, was
+# ended on purpose.
+SLACK = 10
 ROMAN = ("I", "V", "X")
 # Left of this indent and this long, column A is covered by the text in column B.
 HIDDEN_INDENT = 12
@@ -43,6 +55,8 @@ class TableRow:
 
 
 BLANK = Line("")
+# Stands for a line break inside a paragraph until the text is escaped.
+BREAK = "\x00"
 
 
 def roman(number: int) -> str:
@@ -85,7 +99,12 @@ def _line(row: list[str]) -> Line | TableRow:
     if not cells:
         return BLANK
     if len(cells) == 1:
-        return Line(next(iter(cells.values())))
+        text = next(iter(cells.values()))
+        if spaced := SPACED_ROW.fullmatch(text):
+            values = spaced["values"].split()
+            values[-1] += spaced["tail"] or ""
+            return TableRow(dict(enumerate([spaced["label"], *values])))
+        return Line(text)
     first = cells.get(0, "")
     if CELL_MARKER.fullmatch(first.strip()):
         return Line(" ".join(cells.values()))
@@ -153,9 +172,37 @@ def _squeeze(text: str) -> str:
     return " ".join(text.split())
 
 
+def _width(lines: list) -> int:
+    """The length at which the sheet's text wraps: nearly its longest line."""
+    lengths = sorted(
+        len(line.text) for line in lines if isinstance(line, Line) and line.text
+    )
+    return lengths[int(len(lengths) * 0.95)] if lengths else 0
+
+
+def _ended_on_purpose(previous: str, text: str, width: int) -> bool:
+    """Whether a sentence stops short of the margin and a new one follows."""
+    return (
+        previous.rstrip().endswith((".", ":", ";"))
+        and text[0].isupper()
+        and width - len(previous.rstrip()) > len(text.split(maxsplit=1)[0]) + SLACK
+    )
+
+
+def _new_paragraph(paragraph: list, previous: str, text: str, width: int) -> bool:
+    """Whether ``text`` starts afresh; a listed amount only gets a line break."""
+    if _starts_item(text, paragraph[-1]) or _ended_on_purpose(previous, text, width):
+        return True
+    if AMOUNT.match(text) and paragraph[-1].endswith(AMOUNT_BEFORE):
+        paragraph[-1] += BREAK
+    return False
+
+
 def _blocks(lines: list) -> list[str]:
     blocks: list[str] = []
     paragraph: list[str] = []
+    width = _width(lines)
+    previous = ""
     table: list[dict[int, str]] = []
 
     def close_paragraph() -> None:
@@ -182,9 +229,10 @@ def _blocks(lines: list) -> list[str]:
             close_paragraph()
             blocks.append(f"### {text}")
             continue
-        if paragraph and _starts_item(text, paragraph[-1]):
+        if paragraph and _new_paragraph(paragraph, previous, text, width):
             close_paragraph()
         paragraph.append(text)
+        previous = line.text
     close_paragraph()
     close_table()
     return blocks
@@ -207,9 +255,10 @@ def _paragraph(lines: list[str]) -> str:
     text = lines[0]
     for line in lines[1:]:
         # A word cut at the end of a line keeps its hyphen and gets no space.
-        cut = text.endswith("-") and text[-2:-1].isalpha()
+        cut = text.endswith(BREAK) or (text.endswith("-") and text[-2:-1].isalpha())
         text += line if cut else f" {line}"
-    text = _escape(text)
+    # A backslash at the end of a line is markdown's line break.
+    text = _escape(text).replace(BREAK, "\\\n")
     if number := re.match(r"(\d+)( ?)([.)])", text):
         return f"{number[1]}{number[2]}\\{text[number.end() - 1 :]}"
     # A "-" followed by a space stays a bullet; any other would be read as markup.
