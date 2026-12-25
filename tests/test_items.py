@@ -355,12 +355,13 @@ def test_the_import_replaces_what_was_never_edited_by_hand(client, admin, tmp_pa
     assert "hiçbir şey yazılmadı" in tried
     assert f"{HORSE} Açıklama: 'Eski' → 'Yeni metin'" in tried
     assert f"{DONKEY} Kanuni Vergi Haddi: 0 → 250" in tried
-    kept = tried.split("Elle düzeltilmiş")[1].split("Değişen değerler (")[0]
+    kept = tried.split("Elle düzeltilmiş")[1].split("Dosyada olup")[0]
     assert f"{HORSE} Ölçü Birimi: 'Baş' → 'Çift'" in kept
     assert f"{HORSE} Kanuni Vergi Haddi: boş → 20" in kept
     unknown, missing = tried.split("Dosyada olup Cetvel'de olmayan (1)")[1].split(
         "Cetvel'de olup dosyada olmayan (",
     )
+    missing = missing.split("Değişen değerler (")[0]
     assert "999999999999" in unknown
     assert "Bölüm 10" in missing
     assert HORSE not in missing
@@ -395,6 +396,7 @@ def test_a_cleared_description_is_not_filled_again(client, admin, tmp_path):
         {"code": HORSE, "unit": "adet"},
         {"code": HORSE, "limit": "1000"},
         {"code": HORSE, "limit": "%5"},
+        {"section_no": "1" * 5000},
     ],
 )
 def test_a_bad_row_rejects_the_whole_file(tmp_path, row):
@@ -533,6 +535,22 @@ def test_an_item_new_in_a_later_tree_import_also_takes_the_description(
     assert node(DONKEY, 2027).description_detail == "Elle"
 
 
+def test_a_draft_loaded_before_the_text_takes_it_at_the_next_tree_import(
+    client,
+    admin,
+):
+    publish_synthetic()
+    call_command("import_tariff", str(TREE), edition=2027)
+    edit(client, admin, HORSE, year=2027, unit="Baş")
+    edit(client, admin, HORSE, description="Sonradan", unit="Adet")
+
+    call_command("import_tariff", str(TREE), edition=2027)
+
+    horse = node(HORSE, 2027)
+    assert (horse.description_detail, horse.description_by_hand) == ("Sonradan", True)
+    assert horse.unit == "Baş"
+
+
 def test_a_rollback_brings_the_old_values_back(client, admin, tmp_path):
     publish_synthetic()
     edit(client, admin, HORSE, unit="Adet")
@@ -563,6 +581,41 @@ def test_the_panel_tries_and_imports_the_items_file(client, admin, tmp_path):
     assert f"{HORSE} Ölçü Birimi: boş → 'Adet'" in tried["report"]
     assert done["dump"] == "before-2026-items.dump"
     assert node(HORSE).unit == "Adet"
+
+
+def test_the_panel_shortens_long_lists_but_drops_none(
+    client,
+    admin,
+    tmp_path,
+    monkeypatch,
+):
+    publish_synthetic()
+    edit(client, admin, DONKEY, unit="Baş")
+    path = items_file(
+        tmp_path,
+        {"code": HORSE, "unit": "Adet", "limit": "5", "description": "Metin"},
+        {"code": DONKEY, "unit": "Adet"},
+        {"code": "999999999998", "unit": "Adet"},
+        {"code": "999999999999", "unit": "Adet"},
+    )
+    monkeypatch.setattr("apps.yonetim.tasks.ITEMS_LIST_BUDGET", 20)
+    upload_id = upload(client, admin, items=path.read_bytes()).json()["id"]
+
+    report = run(client, admin, upload_id, "items", dry_run=True)["report"]
+
+    for heading in (
+        "Elle düzeltilmiş, dosyadaki değer farklı (1)",
+        "Dosyada olup Cetvel'de olmayan (2)",
+        "Cetvel'de olup dosyada olmayan (",
+        "Değişen değerler (3)",
+    ):
+        assert heading in report
+    assert "… ve 1 tane daha" in report
+    assert "… ve 3 tane daha" in report
+    # The command prints everything.
+    full = load(path, dry_run=True)
+    assert "tane daha" not in full
+    assert "999999999999" in full
 
 
 def test_the_panel_reports_a_rejected_items_file(client, admin):

@@ -39,10 +39,17 @@ def load_rates(rates: Path, groups: Path, year: int, *, dry_run: bool) -> str:
     return "\n".join(lines)
 
 
-def load_items(path: Path, year: int, *, dry_run: bool) -> str:
+def load_items(
+    path: Path,
+    year: int,
+    *,
+    dry_run: bool,
+    budget: int | None = None,
+) -> str:
+    """``budget`` shortens each list of the report; see ``Summary.text``."""
     summary = import_items(path, year, dry_run=dry_run)
     if dry_run:
         end = "Deneme: hiçbir şey yazılmadı; aktarımda yukarıdakiler olur."
     else:
         end = f"{year} Cetvel Sürümü: {len(summary.changes)} değer yazıldı."
-    return f"{end}\n{summary}"
+    return f"{end}\n{summary.text(budget)}"

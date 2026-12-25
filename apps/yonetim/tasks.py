@@ -25,6 +25,8 @@ REJECTED = "Dosya reddedildi, hiçbir şey yazılmadı; ayrıntılar raporda."
 NO_DUMP = "Veritabanı dökümü alınamadı; hiçbir şey yazılmadı."
 NO_FILES = "Yüklenen dosyalar bulunamadı; hiçbir şey yazılmadı."
 MAX_REPORT = 200_000
+# The items report has four lists; together with their headings they fit above.
+ITEMS_LIST_BUDGET = 45_000
 # Real files take seconds (tree 4 MB, rates 4 MB: under 10 s with the dump
 # left out); these leave room for a slow host and files several times bigger.
 SOFT_LIMIT = 10 * 60
@@ -53,7 +55,12 @@ def _run(tariff: TariffJob) -> str:
         TariffJob.objects.filter(pk=tariff.pk).update(dump=name)
     _step(tariff, "Deneniyor" if tariff.dry_run else "Veritabanına yazılıyor")
     if tariff.kind == TariffJob.Kind.ITEMS:
-        return load_items(upload.path("items"), tariff.year, dry_run=tariff.dry_run)
+        return load_items(
+            upload.path("items"),
+            tariff.year,
+            dry_run=tariff.dry_run,
+            budget=ITEMS_LIST_BUDGET,
+        )
     if tariff.kind == TariffJob.Kind.TREE:
         return load_tree(upload.path("tree"), tariff.year, dry_run=tariff.dry_run)
     return load_rates(

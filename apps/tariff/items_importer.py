@@ -35,6 +35,7 @@ from .models import Unit
 from .queries import decimal_text
 from .rates_importer import read_csv
 from .validation import CODE_LENGTHS
+from .validation import SECTION_NO_DIGITS
 from .validation import Report
 from .validation import Rule
 
@@ -61,7 +62,10 @@ class Summary:
     unknown: list[str] = field(default_factory=list)
     missing: list[str] = field(default_factory=list)
 
-    def __str__(self) -> str:
+    def text(self, budget: int | None = None) -> str:
+        """The report. With a ``budget``, each list is cut to that many characters
+        and says how many are left out, so that none pushes another out.
+        """
         per_field = ", ".join(
             f"{label} {self.changed[name]}" for name, label in LABELS.items()
         )
@@ -75,21 +79,34 @@ class Summary:
             f"Cetvel'de olup dosyada olmayan: {len(self.missing)}."
         )
         lines = [counts, skipped]
-        # The longest lists last: the panel cuts a very long report off.
-        for title, found in (
-            ("Elle düzeltilmiş, dosyadaki değer farklı", self.kept),
-            ("Değişen değerler", self.changes),
+        for title, found, separator in (
+            ("Elle düzeltilmiş, dosyadaki değer farklı", self.kept, "\n  - "),
+            ("Dosyada olup Cetvel'de olmayan", self.unknown, ", "),
+            ("Cetvel'de olup dosyada olmayan", self.missing, ", "),
+            ("Değişen değerler", self.changes, "\n  - "),
         ):
-            if found:
-                lines.append(f"\n{title} ({len(found)})")
-                lines.extend(f"  - {line}" for line in found)
-        for title, found in (
-            ("Dosyada olup Cetvel'de olmayan", self.unknown),
-            ("Cetvel'de olup dosyada olmayan", self.missing),
-        ):
-            if found:
-                lines.append(f"\n{title} ({len(found)})\n  {', '.join(found)}")
+            if not found:
+                continue
+            shown = _within(found, budget, len(separator))
+            # A bulleted list starts with its first bullet on a line of its own.
+            start = separator if separator.startswith("\n") else "\n  "
+            body = separator.join(found[:shown])
+            if shown < len(found):
+                body += f"{separator}… ve {len(found) - shown} tane daha"
+            lines.append(f"\n{title} ({len(found)}){start}{body}")
         return "\n".join(lines)
+
+
+def _within(found: list[str], budget: int | None, separator: int) -> int:
+    """How many of ``found`` fit in ``budget`` characters."""
+    if budget is None:
+        return len(found)
+    used = 0
+    for count, line in enumerate(found):
+        used += len(line) + separator
+        if used > budget:
+            return count
+    return len(found)
 
 
 @transaction.atomic
@@ -173,8 +190,13 @@ def _key(where: str, row: dict, report: Report) -> tuple | None:
         return None
     value = code or section_no
     name = "code" if code else "section_no"
-    if not (value.isascii() and value.isdigit()):
-        report.error(Rule.ITEM_ROW, f"{where}: '{name}' yalnızca rakam: {value!r}.")
+    # The length too: int() raises on thousands of digits.
+    longest = CODE_LENGTHS[Level.GTIP] if code else SECTION_NO_DIGITS
+    if len(value) > longest or not (value.isascii() and value.isdigit()):
+        report.error(
+            Rule.ITEM_ROW,
+            f"{where}: '{name}' en çok {longest} rakam olmalı: {value[:20]!r}.",
+        )
         return None
     return ("code", code) if code else ("section", int(section_no))
 

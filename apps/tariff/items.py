@@ -102,8 +102,8 @@ def edit(node: Node, values: dict, actor_id: int) -> bool:
 def carry_over(nodes: Iterable[Node], draft: Edition) -> None:
     """Fill the unsaved ``nodes`` of a tree about to replace the draft's.
 
-    The draft's own values and hand-edit markers stay. An item the draft did not
-    have takes the Açıklama of the Geçerli Sürüm, never its unit or limit. A hand
+    The draft's own values and hand-edit markers stay. An item the draft has no
+    Açıklama for takes the Geçerli Sürüm's, never its unit or limit. A hand
     edit beats the file's text; otherwise the file's text beats what was there.
     """
     before = items_of(draft)
@@ -120,7 +120,9 @@ def carry_over(nodes: Iterable[Node], draft: Edition) -> None:
                 setattr(node, MARKERS[name], getattr(old, MARKERS[name]))
             node.edited_at = old.edited_at
             node.edited_by_id = old.edited_by_id
-        kept = old or source.get(key)
+        # The draft's own Açıklama, if it has one or was cleared by hand.
+        own = old and (old.description_detail or old.description_by_hand)
+        kept = old if own else source.get(key)
         if kept and kept.description_by_hand:
             node.description_detail = kept.description_detail
             node.description_by_hand = True
