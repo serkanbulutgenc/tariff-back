@@ -70,6 +70,8 @@ class SyncRun(models.Model):
     # The whole list was walked: only such a run counts for hiding and for synced_at.
     complete = models.BooleanField(default=False)
     pages_read = models.PositiveIntegerField(default=0)
+    # BTBs the list showed on a complete walk; empty on any other run.
+    rows_seen = models.PositiveIntegerField(null=True, blank=True)
     new = models.PositiveIntegerField(default=0)
     changed = models.PositiveIntegerField(default=0)
     hidden = models.PositiveIntegerField(default=0)

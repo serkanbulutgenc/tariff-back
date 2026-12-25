@@ -43,7 +43,14 @@ def test_the_run_list_shows_the_newest_first_and_the_counts(client, superuser):
     shown = [run.outcome for run in response.context["cl"].result_list]
     assert shown == ["failed", "ok"]
     columns = SyncRunAdmin.list_display
-    for name in ("started_at", "finished_at", "outcome", "complete", "pages_read"):
+    for name in (
+        "started_at",
+        "finished_at",
+        "outcome",
+        "complete",
+        "pages_read",
+        "rows_seen",
+    ):
         assert name in columns
     assert "error" not in columns
 

@@ -54,6 +54,7 @@ class Result:
     changed: int = 0
     hidden: int = 0
     failed_details: int = 0
+    rows_seen: int | None = None
 
 
 def _chunks(items: list[str]):
@@ -94,6 +95,16 @@ def _warn_if_stale() -> None:
             "No complete BTB walk yet, and the first run was over 3 days ago",
             level="warning",
         )
+
+
+def _last_rows_seen() -> int | None:
+    """rows_seen of the latest complete walk; None if there is none to compare."""
+    return (
+        SyncRun.objects.filter(complete=True, finished_at__isnull=False)
+        .order_by("-finished_at")
+        .values_list("rows_seen", flat=True)
+        .first()
+    )
 
 
 def _stored() -> dict[str, tuple]:
@@ -185,6 +196,8 @@ def run_sync(
             run.changed = result.changed
             run.hidden = result.hidden
             run.failed_details = result.failed_details
+            # Only a walk that ended up complete is something to compare with.
+            run.rows_seen = result.rows_seen if result.complete else None
             run.error = error
             run.save()
     return result
@@ -199,8 +212,7 @@ def _walk(
 ) -> None:
     now = timezone.now()
     stored = _stored()
-    expected = Btb.objects.filter(missing_walks=0).count()
-    has_earlier_walk = SyncRun.objects.filter(complete=True).exists()
+    last_rows_seen = _last_rows_seen()
     seen: set[str] = set()
     # A run limited by --max-pages is never whole, even if the list ended there.
     reached_end = max_pages is None
@@ -219,7 +231,10 @@ def _walk(
     if not reached_end:
         result.outcome = Outcome.INCOMPLETE
         return
-    if has_earlier_walk and len(seen) < expected * MIN_SHARE_OF_LAST_WALK:
+    if (
+        last_rows_seen is not None
+        and len(seen) < last_rows_seen * MIN_SHARE_OF_LAST_WALK
+    ):
         result.outcome = Outcome.INCOMPLETE
         sentry_sdk.capture_message(
             "A BTB walk had under half the rows of the last complete one",
@@ -228,6 +243,7 @@ def _walk(
         return
     result.complete = True
     result.outcome = Outcome.OK
+    result.rows_seen = len(seen)
     result.hidden = _close_complete_walk(seen, now, dry_run=dry_run)
 
 
