@@ -182,11 +182,12 @@ def _width(lines: list) -> int:
 
 def _ended_on_purpose(previous: str, text: str, width: int) -> bool:
     """Whether a sentence stops short of the margin and a new one follows."""
-    return (
-        previous.rstrip().endswith((".", ":", ";"))
-        and text[0].isupper()
-        and width - len(previous.rstrip()) > len(text.split(maxsplit=1)[0]) + SLACK
-    )
+    previous = previous.rstrip()
+    # A code may open a sentence, but only a full stop says one ended before it.
+    opens = text[0].isupper() and previous.endswith((".", ":", ";"))
+    return (opens or (text[0].isdigit() and previous.endswith("."))) and width - len(
+        previous,
+    ) > len(text.split(maxsplit=1)[0]) + SLACK
 
 
 def _new_paragraph(paragraph: list, previous: str, text: str, width: int) -> bool:
@@ -255,11 +256,11 @@ def _paragraph(lines: list[str]) -> str:
     text = lines[0]
     for line in lines[1:]:
         # A word cut at the end of a line keeps its hyphen and gets no space.
-        cut = text.endswith(BREAK) or (text.endswith("-") and text[-2:-1].isalpha())
+        cut = text.endswith(BREAK) or (text.endswith("-") and text[-2:-1].isalnum())
         text += line if cut else f" {line}"
     # A backslash at the end of a line is markdown's line break.
     text = _escape(text).replace(BREAK, "\\\n")
-    if number := re.match(r"(\d+)( ?)([.)])", text):
+    if number := re.match(r"(\d+)( ?)([.)])(?!\d)", text):
         return f"{number[1]}{number[2]}\\{text[number.end() - 1 :]}"
     # A "-" followed by a space stays a bullet; any other would be read as markup.
     if text.startswith(("#", ">", "+", "=")) or re.match(r"-[- ]*$", text):

@@ -309,6 +309,9 @@ def test_numbers_are_shown_as_written_and_lines_stay_apart():
         ["  3. Üçüncü not, satırın sonuna kadar uzanan uzunca bir cümle ile biter."],
         ["5. Beşinci not."],
         ["Kısa satırdan sonra yeni bir cümle."],
+        ["7224.10.10 alt pozisyonu, tam stopla biten kısa satırdan sonra 1,2,3-"],
+        ["hexan ile başlar."],
+        ["7225.30.10 alt pozisyonu."],
         ["(i)Birinci;"],
         ["(ii)İkinci:"],
         ["- % 0,6 dan az karbon ve"],
@@ -321,6 +324,12 @@ def test_numbers_are_shown_as_written_and_lines_stay_apart():
         "3\\. Üçüncü not, satırın sonuna kadar uzanan uzunca bir cümle ile biter.",
         "5\\. Beşinci not.",
         "Kısa satırdan sonra yeni bir cümle.",
+        (
+            "7224.10.10 alt pozisyonu, tam stopla biten kısa satırdan "
+            "sonra 1,2,3-hexan "
+            "ile başlar."
+        ),
+        "7225.30.10 alt pozisyonu.",
         "(i)Birinci;",
         "(ii)İkinci:",
         (
