@@ -66,6 +66,7 @@ def test_a_sync_run_can_be_open_and_defaults_to_nothing_counted():
 
     assert run.finished_at is None
     assert run.complete is False
+    assert run.rows_seen is None
     assert (run.pages_read, run.new, run.changed, run.hidden, run.failed_details) == (
         0,
         0,

@@ -13,6 +13,7 @@ class SyncRunAdmin(admin.ModelAdmin):
         "outcome",
         "complete",
         "pages_read",
+        "rows_seen",
         "new",
         "changed",
         "hidden",

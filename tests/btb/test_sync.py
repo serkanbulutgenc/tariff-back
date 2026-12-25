@@ -84,11 +84,12 @@ def stored(no="A", *, missing_walks=0, codes=(CODE,), valid_from=START):
     return btb
 
 
-def complete_run(ago=timedelta(hours=1)):
+def complete_run(ago=timedelta(hours=1), *, rows_seen=None):
     return SyncRun.objects.create(
         finished_at=timezone.now() - ago,
         outcome="ok",
         complete=True,
+        rows_seen=rows_seen,
     )
 
 
@@ -248,7 +249,7 @@ def test_a_crash_still_closes_the_run():
 def test_a_walk_with_under_half_the_rows_is_not_believed():
     for i in range(10):
         stored(f"B{i}")
-    complete_run()
+    complete_run(rows_seen=10)
     client = FakeClient([[row("B0"), row("B1"), row("B2"), row("B3")]])
 
     result = sync.run_sync(client)
@@ -264,7 +265,7 @@ def test_a_walk_with_under_half_the_rows_is_not_believed():
 def test_exactly_half_the_rows_is_believed():
     for i in range(4):
         stored(f"B{i}")
-    complete_run()
+    complete_run(rows_seen=4)
 
     result = sync.run_sync(FakeClient([[row("B0"), row("B1")]]))
 
@@ -279,6 +280,91 @@ def test_without_an_earlier_complete_walk_the_size_is_not_judged():
     result = sync.run_sync(FakeClient([[row("B0")]]))
 
     assert result.outcome == "ok"
+
+
+def rows(count):
+    return [row(f"B{i}") for i in range(count)]
+
+
+def last_run():
+    return SyncRun.objects.order_by("-id").first()
+
+
+def test_a_complete_walk_records_the_rows_the_list_showed():
+    sync.run_sync(FakeClient([rows(3), [row("X"), row("Y")]]))
+
+    assert last_run().rows_seen == 5
+
+
+def test_new_btbs_with_failed_details_do_not_lower_the_threshold():
+    client = FakeClient([rows(10)], bad_details={f"B{i}" for i in range(6)})
+    sync.run_sync(client)
+    assert (Btb.objects.count(), last_run().rows_seen) == (4, 10)
+
+    result = sync.run_sync(FakeClient([rows(4)]))
+
+    assert result.outcome == "incomplete"
+
+
+def test_only_the_latest_complete_walk_is_compared_with():
+    complete_run(ago=timedelta(hours=2), rows_seen=100)
+    complete_run(ago=timedelta(hours=1), rows_seen=4)
+
+    result = sync.run_sync(FakeClient([rows(2)]))
+
+    assert result.outcome == "ok"
+
+
+def test_a_latest_complete_walk_without_rows_seen_leaves_the_size_unjudged():
+    for i in range(10):
+        stored(f"B{i}")
+    complete_run(ago=timedelta(hours=2), rows_seen=10)
+    complete_run(ago=timedelta(hours=1))
+
+    result = sync.run_sync(FakeClient([rows(1)]))
+
+    assert result.outcome == "ok"
+
+
+@pytest.mark.parametrize(
+    ("pages", "kwargs"),
+    [
+        ([rows(1), rows(1)], {"max_pages": 1}),
+        ([rows(1), rows(1)], {"fail_after": 1}),
+        ([rows(4)], {}),
+    ],
+    ids=["max-pages", "failed", "unbelievable"],
+)
+def test_a_run_that_is_not_complete_records_no_rows_and_keeps_the_threshold(
+    pages,
+    kwargs,
+):
+    complete_run(rows_seen=10)
+    fail_after = kwargs.get("fail_after")
+    client = FakeClient(pages, fail_after=fail_after)
+
+    if fail_after:
+        with pytest.raises(gtb.UnrecognisedPageError):
+            sync.run_sync(client)
+    else:
+        sync.run_sync(client, max_pages=kwargs.get("max_pages"))
+
+    assert (last_run().complete, last_run().rows_seen) == (False, None)
+    assert sync.run_sync(FakeClient([rows(4)])).outcome == "incomplete"
+    assert sync.run_sync(FakeClient([rows(5)])).outcome == "ok"
+
+
+def test_a_crash_while_closing_the_walk_records_no_rows(monkeypatch):
+    def crash(*args, **kwargs):
+        msg = "boom"
+        raise RuntimeError(msg)
+
+    monkeypatch.setattr(sync, "_close_complete_walk", crash)
+
+    with pytest.raises(RuntimeError):
+        sync.run_sync(FakeClient([rows(2)]))
+
+    assert (last_run().complete, last_run().rows_seen) == (False, None)
 
 
 def test_max_pages_stops_early_and_is_never_complete():
@@ -528,7 +614,7 @@ def test_the_command_refuses_a_max_pages_below_one():
 def test_the_command_exits_non_zero_after_an_unbelievable_walk():
     for i in range(10):
         stored(f"B{i}")
-    complete_run()
+    complete_run(rows_seen=10)
     client = FakeClient([[row("B0"), row("B1")]])
 
     with pytest.raises(CommandError):
@@ -544,7 +630,7 @@ def test_the_command_exits_non_zero_after_an_unbelievable_walk():
 def test_the_command_exits_zero_after_a_max_pages_run():
     for i in range(10):
         stored(f"B{i}")
-    complete_run()
+    complete_run(rows_seen=10)
 
     run_command(FakeClient([[row("B0")], [row("B1")]]), "--max-pages", "1")
 
