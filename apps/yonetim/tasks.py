@@ -10,11 +10,13 @@ from celery import shared_task
 from apps.jobs.models import Job
 from apps.jobs.tasks import JobTask
 from apps.tariff.importer import TariffImportError
+from apps.tariff.operations import load_items
 from apps.tariff.operations import load_rates
 from apps.tariff.operations import load_tree
 
 from .dumps import DumpError
 from .dumps import dump_database
+from .models import NEEDED_FILES
 from .models import TariffJob
 from .publish import Refused
 from .publish import publish_for
@@ -42,8 +44,7 @@ def _step(tariff: TariffJob, text: str) -> None:
 
 def _run(tariff: TariffJob) -> str:
     upload = tariff.upload
-    tree = tariff.kind == TariffJob.Kind.TREE
-    needed = ["tree"] if tree else ["rates", "groups"]
+    needed = NEEDED_FILES[tariff.kind]
     if upload is None or not all(upload.path(kind).is_file() for kind in needed):
         raise FileNotFoundError
     if not tariff.dry_run:
@@ -51,7 +52,9 @@ def _run(tariff: TariffJob) -> str:
         name = dump_database(f"{tariff.year}-{tariff.kind}")
         TariffJob.objects.filter(pk=tariff.pk).update(dump=name)
     _step(tariff, "Deneniyor" if tariff.dry_run else "Veritabanına yazılıyor")
-    if tree:
+    if tariff.kind == TariffJob.Kind.ITEMS:
+        return load_items(upload.path("items"), tariff.year, dry_run=tariff.dry_run)
+    if tariff.kind == TariffJob.Kind.TREE:
         return load_tree(upload.path("tree"), tariff.year, dry_run=tariff.dry_run)
     return load_rates(
         upload.path("rates"),

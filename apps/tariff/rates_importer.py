@@ -90,8 +90,8 @@ def import_rates(
         )
     if report.errors:
         raise TariffImportError(report)
-    group_rows = _read(groups_path, GROUP_COLUMNS, report)
-    rate_rows = _read(rates_path, RATE_COLUMNS, report)
+    group_rows = read_csv(groups_path, GROUP_COLUMNS, report)
+    rate_rows = read_csv(rates_path, RATE_COLUMNS, report)
     if group_rows is None or rate_rows is None:
         raise TariffImportError(report)
     gtips = dict(edition.nodes.filter(level=Level.GTIP).values_list("code", "id"))
@@ -110,7 +110,7 @@ def import_rates(
     return Summary(ordered, rates), report
 
 
-def _read(path: Path, columns: tuple, report: Report) -> list | None:
+def read_csv(path: Path, columns: tuple, report: Report) -> list | None:
     """Return ``(where, row)`` pairs, or None if the file cannot be used."""
     try:
         with path.open(encoding="utf-8-sig", newline="") as file:

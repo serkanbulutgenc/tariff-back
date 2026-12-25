@@ -30,6 +30,7 @@ from apps.tariff.schemas import ErrorOut
 from config.errors import ApiError
 
 from .models import FILE_NAMES
+from .models import NEEDED_FILES
 from .models import TariffJob
 from .models import TariffUpload
 from .publish import code_is_good
@@ -42,7 +43,7 @@ MB = 1024 * 1024
 # worker: reading the rates takes about 150 MB over an idle process, of the 300 MB
 # it has to spare, so a rates file much beyond 2.5 times the real one would be
 # killed for memory. Raise it together with the worker's limit.
-LIMITS = {"tree": 16 * MB, "rates": 10 * MB, "groups": 1 * MB}
+LIMITS = {"tree": 16 * MB, "rates": 10 * MB, "groups": 1 * MB, "items": 8 * MB}
 KEEP_UPLOADS = 5
 RECENT_JOBS = 10
 # Nothing runs longer than the worker's hard limit (30 minutes), so a job still
@@ -84,12 +85,13 @@ class UploadOut(Schema):
     tree_size: int | None
     rates_size: int | None
     groups_size: int | None
+    items_size: int | None
 
 
 class TariffJobOut(Schema):
     id: int
     upload_id: int | None
-    kind: Literal["tree", "rates", "publish", "rollback"]
+    kind: Literal["tree", "rates", "items", "publish", "rollback"]
     year: int
     dry_run: bool
     state: Literal["queued", "running", "succeeded", "failed"]
@@ -110,6 +112,7 @@ class Limits(Schema):
     tree: int
     rates: int
     groups: int
+    items: int
 
 
 class Overview(Schema):
@@ -121,7 +124,7 @@ class Overview(Schema):
 
 class JobIn(Schema):
     upload_id: int = Field(..., ge=1, le=MAX_ID)
-    kind: Literal["tree", "rates"]
+    kind: Literal["tree", "rates", "items"]
     year: int = Field(..., ge=MIN_YEAR, le=MAX_YEAR)
     # False only after a dry run of these very files for this year succeeded.
     dry_run: bool
@@ -235,9 +238,10 @@ def upload(
     tree: UploadedFile | None = File(None),  # noqa: B008
     rates: UploadedFile | None = File(None),  # noqa: B008
     groups: UploadedFile | None = File(None),  # noqa: B008
+    items: UploadedFile | None = File(None),  # noqa: B008
 ):
     """Keep the files, under fixed names, for the dry run and the import."""
-    sent = {"tree": tree, "rates": rates, "groups": groups}
+    sent = {"tree": tree, "rates": rates, "groups": groups, "items": items}
     sent = {kind: file for kind, file in sent.items() if file is not None}
     if not sent:
         raise ApiError(
@@ -311,7 +315,7 @@ def start_job(request: HttpRequest, body: JobIn):
     found = TariffUpload.objects.filter(pk=body.upload_id).first()
     if found is None:
         raise ApiError(HTTPStatus.NOT_FOUND, "upload_not_found", "Yükleme bulunamadı.")
-    needed = ["tree"] if body.kind == "tree" else ["rates", "groups"]
+    needed = NEEDED_FILES[body.kind]
     missing = [FILE_NAMES[kind] for kind in needed if found.sizes()[kind] is None]
     if missing:
         raise ApiError(

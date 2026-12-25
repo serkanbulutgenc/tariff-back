@@ -20,6 +20,7 @@ from .models import Edition
 from .models import Level
 from .queries import ancestors_of
 from .queries import children_of
+from .queries import decimal_text
 from .queries import rates_of
 from .schemas import Calculation
 from .schemas import CalculationIn
@@ -60,7 +61,9 @@ def _not_modified(
 ) -> HttpResponse | None:
     """Set the cache headers; return a 304 if the client is up to date."""
     # Publishing time is part of the tag so that a rollback changes it too.
-    etag = f'"{edition.year}-{edition.published_at.timestamp()}{variant}"'
+    # The revision, so that an edit or import of the item fields changes it.
+    published = edition.published_at.timestamp()
+    etag = f'"{edition.year}-{published}-{edition.items_revision}{variant}"'
     response["ETag"] = etag
     response["Cache-Control"] = CACHE_CONTROL
     result = get_conditional_response(request, etag=etag, response=response)
@@ -109,6 +112,7 @@ def get_section(request: HttpRequest, response: HttpResponse, no: int):
         "edition": edition.year,
         "no": section.section_no,
         "name": section.name,
+        "description": section.description_detail or None,
         "children": children_of(section),
     }
 
@@ -166,12 +170,15 @@ def get_node(request: HttpRequest, response: HttpResponse, code: str):
         "code": node.code,
         "level": node.level,
         "name": node.name,
+        "description": node.description_detail or None,
         "is_leaf": node.leaf,
         "ancestors": ancestors_of(node),
         "children": children_of(node),
     }
     if node.level == Level.GTIP:
         body["rates"] = rates_of(node)
+        body["unit"] = node.unit or None
+        body["legal_limit"] = decimal_text(node.legal_limit)
     return body
 
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from .importer import import_tariff
+from .items_importer import import_items
 from .rates_importer import import_rates
 
 if TYPE_CHECKING:
@@ -36,3 +37,12 @@ def load_rates(rates: Path, groups: Path, year: int, *, dry_run: bool) -> str:
     else:
         lines.append(f"{year} Taslak Sürüm: {count} oran satırı yüklendi.")
     return "\n".join(lines)
+
+
+def load_items(path: Path, year: int, *, dry_run: bool) -> str:
+    summary = import_items(path, year, dry_run=dry_run)
+    if dry_run:
+        end = "Deneme: hiçbir şey yazılmadı; aktarımda yukarıdakiler olur."
+    else:
+        end = f"{year} Cetvel Sürümü: {len(summary.changes)} değer yazıldı."
+    return f"{end}\n{summary}"
