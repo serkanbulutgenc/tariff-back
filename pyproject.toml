@@ -37,7 +37,7 @@ dependencies = [
   "psycopg[c]==3.3.10",
   "python-slugify==9.2.1",
   "redis==8.2.0",
-  "sentry-sdk==2.78.0",
+  "sentry-sdk==3.1.0",
   "whitenoise==6.12.0",
 ]
 
