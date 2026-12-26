@@ -9,6 +9,7 @@ from decimal import Decimal
 from http import HTTPStatus
 
 import pytest
+from django.core.cache import cache
 from django.core.management import CommandError
 from django.core.management import call_command
 
@@ -41,6 +42,8 @@ def _on(settings, tmp_path):
     settings.MEMBERSHIP_ENABLED = True
     settings.ADMIN_PANEL_ENABLED = True
     settings.TARIFF_SOURCES = str(tmp_path / "sources")
+    # Rate limit counters: every test here signs in.
+    cache.clear()
 
 
 @pytest.fixture
@@ -265,6 +268,49 @@ def test_browse_search_and_filter_by_empty_field(client, admin):
         assert found(client, admin, edition=2026, empty=field)["count"] == gtips - 1
     empty = found(client, admin, edition=2026, empty="description")
     assert empty["count"] == every["count"] - 1
+
+
+def tree(client, token, year=2026, **params):
+    url = f"{ITEMS}{year}/agac/"
+    response = client.get(url, params, HTTP_X_SESSION_TOKEN=token)
+    assert response.status_code == HTTPStatus.OK, response.content
+    return response.json()
+
+
+def test_the_tree_is_read_one_branch_at_a_time(client, admin):
+    load_synthetic()
+
+    top = tree(client, admin)
+    assert top["editable"] is True
+    assert [row["section_no"] for row in top["rows"]] == [1, 10, 15]
+    chapters = tree(client, admin, parent_section=10)["rows"]
+    assert [row["code"] for row in chapters] == ["10"]
+
+    def walk(rows):
+        for row in rows:
+            yield row
+            yield from walk(row["children"])
+
+    # Grouping rows stay, with their rows under them.
+    rows = tree(client, admin, parent_code="0101")["rows"]
+    groupings = [row for row in walk(rows) if row["level"] is None]
+    assert groupings
+    assert all(row["code"] is None and row["children"] for row in groupings)
+    assert HORSE in [row["code"] for row in walk(rows)]
+
+
+def test_the_tree_of_an_old_edition_and_unknown_parents(client, admin):
+    publish_synthetic(2025)
+    publish_synthetic(2026)
+
+    assert tree(client, admin, year=2025)["editable"] is False
+    for url, params, code in (
+        (f"{ITEMS}2030/agac/", {}, "edition_not_found"),
+        (f"{ITEMS}2026/agac/", {"parent_code": "9999"}, "node_not_found"),
+    ):
+        response = client.get(url, params, HTTP_X_SESSION_TOKEN=admin)
+        assert response.status_code == HTTPStatus.NOT_FOUND
+        assert response.json()["code"] == code
 
 
 # Public API

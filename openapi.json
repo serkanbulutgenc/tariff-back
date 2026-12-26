@@ -902,6 +902,32 @@
         "title": "ItemSummary",
         "type": "object"
       },
+      "ItemTree": {
+        "properties": {
+          "editable": {
+            "title": "Editable",
+            "type": "boolean"
+          },
+          "edition": {
+            "title": "Edition",
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/TreeRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "edition",
+          "editable",
+          "rows"
+        ],
+        "title": "ItemTree",
+        "type": "object"
+      },
       "JobIn": {
         "properties": {
           "dry_run": {
@@ -2081,6 +2107,76 @@
           "finished_at"
         ],
         "title": "TariffJobOut",
+        "type": "object"
+      },
+      "TreeRow": {
+        "description": "A Bölüm has ``section_no``, a Kodlu Düğüm ``code``; neither does a grouping.\n\nA ``grouping`` row nests the rows under it; the others nest nothing.",
+        "properties": {
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/TreeRow"
+            },
+            "title": "Children",
+            "type": "array"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "is_leaf": {
+            "title": "Is Leaf",
+            "type": "boolean"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "section",
+                  "chapter",
+                  "heading",
+                  "subheading",
+                  "gtip"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "section_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section No"
+          }
+        },
+        "required": [
+          "level",
+          "code",
+          "section_no",
+          "name",
+          "is_leaf",
+          "children"
+        ],
+        "title": "TreeRow",
         "type": "object"
       },
       "Unit": {
@@ -4765,6 +4861,112 @@
           }
         ],
         "summary": "List Items",
+        "tags": [
+          "yonetim",
+          "yonetim"
+        ]
+      }
+    },
+    "/api/v1/yonetim/tarife/kalemler/{year}/agac/": {
+      "get": {
+        "description": "One branch of the Tarife Ağacı: what is directly under the parent.\n\nWithout a parent, the Bölümler. Grouping rows stay, with their rows nested,\nand nothing is paged. ``parent_code`` wins over ``parent_section``.",
+        "operationId": "get_tariff_item_tree",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "maximum": 2200,
+              "minimum": 2000,
+              "title": "Year",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "parent_section",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 99,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Parent Section"
+            }
+          },
+          {
+            "in": "query",
+            "name": "parent_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{1,12}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Parent Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemTree"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Get Item Tree",
         "tags": [
           "yonetim",
           "yonetim"
