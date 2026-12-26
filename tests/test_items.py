@@ -9,6 +9,7 @@ from decimal import Decimal
 from http import HTTPStatus
 
 import pytest
+from django.core.cache import cache
 from django.core.management import CommandError
 from django.core.management import call_command
 
@@ -41,6 +42,8 @@ def _on(settings, tmp_path):
     settings.MEMBERSHIP_ENABLED = True
     settings.ADMIN_PANEL_ENABLED = True
     settings.TARIFF_SOURCES = str(tmp_path / "sources")
+    # Rate limit counters: every test here signs in.
+    cache.clear()
 
 
 @pytest.fixture
