@@ -75,6 +75,30 @@ class ItemSummary(Schema):
     edited_at: datetime | None
 
 
+class TreeRow(Schema):
+    """A Bölüm has ``section_no``, a Kodlu Düğüm ``code``; neither does a grouping.
+
+    A ``grouping`` row nests the rows under it; the others nest nothing.
+    """
+
+    level: ItemLevel | None
+    code: str | None
+    section_no: int | None
+    name: str
+    is_leaf: bool
+    children: list[TreeRow]
+
+
+TreeRow.model_rebuild()
+
+
+class ItemTree(Schema):
+    edition: int
+    # A Taslak Sürüm or the Geçerli Sürüm.
+    editable: bool
+    rows: list[TreeRow]
+
+
 class ItemPage(Schema):
     edition: int
     # A Taslak Sürüm or the Geçerli Sürüm.
@@ -262,6 +286,60 @@ def list_items(  # noqa: PLR0913, PLR0917
         "results": [
             _summary(node) for node in rows.order_by("path")[start : start + PAGE_SIZE]
         ],
+    }
+
+
+def _tree_row(row: dict) -> dict:
+    return {
+        **row,
+        "section_no": None,
+        "children": [_tree_row(child) for child in row["children"]],
+    }
+
+
+def _section_row(node: Node) -> dict:
+    return {
+        "level": node.level,
+        "code": None,
+        "section_no": node.section_no,
+        "name": node.name,
+        "is_leaf": node.leaf,
+        "children": [],
+    }
+
+
+@router.get(
+    "{year}/agac/",
+    response={HTTPStatus.OK: ItemTree, **_ERRORS},
+    operation_id="get_tariff_item_tree",
+)
+def get_item_tree(
+    request: HttpRequest,
+    year: int = _YEAR,
+    parent_section: int | None = Query(None, ge=1, le=MAX_SECTION_NO),
+    parent_code: str | None = Query(None, pattern=r"^[0-9]{1,12}$"),
+):
+    """One branch of the Tarife Ağacı: what is directly under the parent.
+
+    Without a parent, the Bölümler. Grouping rows stay, with their rows nested,
+    and nothing is paged. ``parent_code`` wins over ``parent_section``.
+    """
+    edition = _edition(year)
+    if parent_code is not None:
+        parent = _node(edition, code=parent_code)
+    elif parent_section is not None:
+        parent = _node(edition, section_no=parent_section)
+    else:
+        parent = None
+    if parent is None:
+        sections = edition.nodes.filter(level=Level.SECTION).order_by("path")
+        rows = [_section_row(node) for node in sections]
+    else:
+        rows = [_tree_row(row) for row in children_of(parent)]
+    return {
+        "edition": edition.year,
+        "editable": items.is_writable(edition),
+        "rows": rows,
     }
 
 
