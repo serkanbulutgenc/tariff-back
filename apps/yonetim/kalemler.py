@@ -1,4 +1,4 @@
-"""The item fields in the panel: find items, read one, correct it (ADR 0005).
+"""Items in the panel: find them, read one, correct it (ADR 0005 and 0006).
 
 apps.yonetim.middleware decides who reaches these. An item is named by its year
 and Kod or Bölüm No: a tree import gives the rows new database ids.
@@ -9,6 +9,7 @@ from datetime import datetime  # noqa: TC003 -- ninja reads it at runtime
 from http import HTTPStatus
 from typing import Annotated
 from typing import Literal
+from typing import NoReturn
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
@@ -18,6 +19,8 @@ from django.db.models import TextField
 from django.db.models import Value
 from django.db.models.functions import Lower
 from django.http import HttpRequest  # noqa: TC002 -- ninja reads it at runtime
+from django.utils import timezone
+from ninja import Field
 from ninja import Path
 from ninja import Query
 from ninja import Router
@@ -26,21 +29,36 @@ from pydantic import AfterValidator
 from pydantic import StringConstraints
 
 from apps.me.auth import XSessionToken
+from apps.me.records import refresh_names
 from apps.tariff import items
+from apps.tariff.models import GENERAL_GROUP
+from apps.tariff.models import Correction
 from apps.tariff.models import Edition
 from apps.tariff.models import Level
 from apps.tariff.models import Node
+from apps.tariff.models import Rate
+from apps.tariff.models import RateEdit
 from apps.tariff.models import Unit
 from apps.tariff.queries import ancestors_of
 from apps.tariff.queries import children_of
 from apps.tariff.queries import decimal_text
+from apps.tariff.rate_edits import rate_text
+from apps.tariff.rate_edits import value_of
+from apps.tariff.rates_importer import parse_percent
 from apps.tariff.schemas import Ancestor
 from apps.tariff.schemas import ErrorOut
 from config.errors import ApiError
 
+from .publish import require_code
+from .tasks import queue_search_rebuild
+
 PAGE_SIZE = 50
 MAX_PAGE = 100_000
 MAX_SECTION_NO = 99
+HISTORY_PAGE_SIZE = 20
+MAX_NAME = 5000
+MAX_RAW = 2000
+MAX_RATES = 100
 # As in the public search: digits, with the dots people write.
 CODE_QUERY = re.compile(r"[0-9\s.\-]+")
 # "I", "İ", "ı" and "i" are one, and "cay" finds "çay".
@@ -57,6 +75,7 @@ _ERRORS = {
     HTTPStatus.NOT_FOUND: ErrorOut,
     HTTPStatus.CONFLICT: ErrorOut,
     HTTPStatus.UNPROCESSABLE_ENTITY: ErrorOut,
+    HTTPStatus.TOO_MANY_REQUESTS: ErrorOut,
 }
 
 
@@ -112,14 +131,32 @@ class ItemPage(Schema):
 class ByHand(Schema):
     """Which fields were edited by hand: an import does not replace them."""
 
+    name: bool
     description: bool
     unit: bool
     legal_limit: bool
 
 
+class RateRow(Schema):
+    """One Menşe Grubu's rate of a GTİP. ``calculable`` is null where none is."""
+
+    group: str
+    group_name: str
+    calculable: bool | None
+    rate: str | None
+    # The text of a rate that is not calculable.
+    raw: str | None
+    emy_rate: str | None
+    by_hand: bool
+
+
 class ItemOut(ItemSummary):
     edition: int
     editable: bool
+    # A new name or rate then needs an authenticator code.
+    is_current: bool
+    # Every Menşe Grubu of the edition, on a GTİP; null on the rest.
+    rates: list[RateRow] | None
     ancestors: list[Ancestor]
     # Markdown.
     description: str | None
@@ -143,9 +180,69 @@ Description = Annotated[
 Limit = Annotated[str, StringConstraints(strip_whitespace=True), AfterValidator(_limit)]
 
 
+class CorrectionOut(Schema):
+    field: Literal["name", "description", "unit", "legal_limit", "rate"]
+    # The Menşe Grubu of a rate.
+    group: str | None
+    # Empty where there was, or is, nothing.
+    old: str
+    new: str
+    at: datetime
+    # The e-mail of the Yönetici; null if the Hesap is gone.
+    by: str | None
+
+
+class CorrectionPage(Schema):
+    count: int
+    page: int
+    page_size: int
+    results: list[CorrectionOut]
+
+
+def _name(value: str) -> str:
+    value = value.replace("\x00", "").strip()
+    if not value:
+        message = "Eşya adı boş olamaz."
+        raise ValueError(message)
+    return value
+
+
+def _percentage(value: str) -> str:
+    if value and parse_percent(value) is None:
+        message = "0-100 arasında, ondalık nokta ile en çok 3 ondalıklı sayı girin."
+        raise ValueError(message)
+    return value
+
+
+Name = Annotated[str, StringConstraints(max_length=MAX_NAME), AfterValidator(_name)]
+Percent = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True),
+    AfterValidator(_percentage),
+]
+Raw = Annotated[str, StringConstraints(strip_whitespace=True, max_length=MAX_RAW)]
+
+
+class RateIn(Schema):
+    """A percentage, or a text (not calculable), each with an optional EMY.
+
+    Neither removes the group's rate.
+    """
+
+    group: str
+    rate: Percent = ""
+    raw: Raw = ""
+    emy_rate: Percent = ""
+
+
 class ItemIn(Schema):
     """Send only what changes. Null (or empty text) clears a field."""
 
+    name: Name | None = None
+    # Only the groups that change.
+    rates: list[RateIn] = Field([], max_length=MAX_RATES)
+    # Of the authenticator app; needed for a name or rate of the Geçerli Sürüm.
+    totp: str = Field("", max_length=20)
     description: Description | None = None
     unit: Unit | None = None
     legal_limit: Limit | None = None
@@ -184,19 +281,49 @@ def _summary(node: Node) -> dict:
     }
 
 
+def _rate_rows(edition: Edition, node: Node) -> list[dict]:
+    rates = {rate.group_id: rate for rate in node.rates.all()}
+    by_hand = set(
+        edition.rate_edits.filter(code=node.code).values_list("group_code", flat=True),
+    )
+    rows = []
+    for group in edition.origin_groups.order_by("order", "code"):
+        rate = rates.get(group.pk)
+        calculable = rate.calculable if rate else None
+        rows.append(
+            {
+                "group": group.code,
+                "group_name": group.name,
+                "calculable": calculable,
+                "rate": decimal_text(rate.rate) if rate else None,
+                "raw": rate.raw if calculable is False else None,
+                "emy_rate": decimal_text(rate.emy_rate) if rate else None,
+                "by_hand": group.code in by_hand,
+            },
+        )
+    return rows
+
+
+def _emails(ids) -> dict:
+    users = get_user_model().objects.filter(pk__in=ids)
+    return dict(users.values_list("pk", "email"))
+
+
 def _detail(edition: Edition, node: Node) -> dict:
     editor = None
     if node.edited_by_id:
-        users = get_user_model().objects.filter(pk=node.edited_by_id)
-        editor = users.values_list("email", flat=True).first()
+        editor = _emails([node.edited_by_id]).get(node.edited_by_id)
     return {
         **_summary(node),
         "edition": edition.year,
         "editable": items.is_writable(edition),
+        "is_current": edition.is_current,
+        "rates": _rate_rows(edition, node) if node.level == Level.GTIP else None,
         "ancestors": ancestors_of(node),
         "description": node.description_detail or None,
         "by_hand": {
-            name: getattr(node, marker) for name, marker in items.MARKERS.items()
+            "name": node.name_by_hand,
+            **{name: getattr(node, m) for name, m in items.MARKERS.items()},
         },
         "edited_by": editor,
     }
@@ -348,6 +475,118 @@ def _read(year: int, **lookup) -> dict:
     return _detail(edition, _node(edition, **lookup))
 
 
+def _reject(code: str, message: str) -> NoReturn:
+    raise ApiError(HTTPStatus.UNPROCESSABLE_ENTITY, code, message)
+
+
+def _new_value(entry: RateIn):
+    """What ``entry`` asks for, as ``value_of`` gives it; None to remove."""
+    if entry.rate and entry.raw:
+        message = "Oran ve metinden yalnızca biri yazılabilir."
+        _reject("rate_and_text", f"{entry.group}: {message}")
+    if not entry.rate and not entry.raw:
+        if entry.emy_rate:
+            message = "EMY tek başına yazılamaz; oran ya da metin girin."
+            _reject("emy_without_rate", f"{entry.group}: {message}")
+        if entry.group == GENERAL_GROUP:
+            message = f"{GENERAL_GROUP} oranı değiştirilebilir ama kaldırılamaz."
+            _reject("general_rate_required", message)
+        return None
+    return (
+        bool(entry.rate),
+        parse_percent(entry.rate),
+        entry.raw,
+        parse_percent(entry.emy_rate),
+    )
+
+
+def _rate_changes(edition: Edition, node: Node, entries: list[RateIn]) -> list:
+    """``(group, old, new)`` of each rate that differs; checks every entry."""
+    if not entries:
+        return []
+    if node.level != Level.GTIP:
+        message = "Oran yalnızca GTİP'te olur."
+        _reject("field_not_for_level", message)
+    groups = {group.code: group for group in edition.origin_groups.all()}
+    current = {rate.group_id: rate for rate in node.rates.all()}
+    seen = set()
+    changes = []
+    for entry in entries:
+        if entry.group not in groups:
+            message = f"Bilinmeyen Menşe Grubu: {entry.group[:20]!r}."
+            _reject("unknown_group", message)
+        if entry.group in seen:
+            message = f"Menşe Grubu iki kez yazılmış: {entry.group}."
+            _reject("duplicate_group", message)
+        seen.add(entry.group)
+        group = groups[entry.group]
+        found = current.get(group.pk)
+        old = value_of(found) if found else None
+        new = _new_value(entry)
+        if old != new:
+            changes.append((group, old, new))
+    return changes
+
+
+def _write_rates(edition: Edition, node: Node, changes: list, actor_id: int) -> None:
+    records = []
+    for group, old, new in changes:
+        calculable, rate, raw, emy_rate = new or (False, None, "", None)
+        values = {
+            "calculable": calculable,
+            "rate": rate,
+            "raw": raw,
+            "emy_rate": emy_rate,
+        }
+        RateEdit.objects.update_or_create(
+            edition=edition,
+            code=node.code,
+            group_code=group.code,
+            defaults={**values, "removed": new is None},
+        )
+        if new is None:
+            Rate.objects.filter(node=node, group=group).delete()
+        else:
+            Rate.objects.update_or_create(node=node, group=group, defaults=values)
+        records.append(
+            items.record(
+                edition,
+                node,
+                "rate",
+                rate_text(old),
+                rate_text(new),
+                actor_id,
+                group.code,
+            ),
+        )
+    Correction.objects.bulk_create(records)
+
+
+def _values(node: Node, sent: dict) -> dict:
+    """The item fields and the name sent, as the database holds them."""
+    if node.level != Level.GTIP and any(name in sent for name in items.GTIP_ONLY):
+        _reject(
+            "field_not_for_level",
+            "Ölçü Birimi ve Kanuni Vergi Haddi yalnızca GTİP'te olur.",
+        )
+    values = {}
+    if "name" in sent:
+        if sent["name"] is None:
+            _reject("name_required", "Eşya adı boş olamaz.")
+        # Stray space around a stored name is not a change.
+        if sent["name"] != node.name.strip():
+            if node.level == Level.GROUPING:
+                _reject("field_not_for_level", "Bu satır düzeltilemez.")
+            values["name"] = sent["name"]
+    if "description" in sent:
+        values["description"] = sent["description"] or ""
+    if "unit" in sent:
+        values["unit"] = str(sent["unit"] or "")
+    if "legal_limit" in sent:
+        values["legal_limit"] = items.parse_limit(sent["legal_limit"] or "")
+    return values
+
+
 @transaction.atomic
 def _update(request: HttpRequest, year: int, body: ItemIn, **lookup) -> dict:
     # Locked, as every writer of these fields does.
@@ -360,22 +599,86 @@ def _update(request: HttpRequest, year: int, body: ItemIn, **lookup) -> dict:
         )
     node = _node(edition, **lookup)
     sent = body.dict(exclude_unset=True)
-    if node.level != Level.GTIP and any(name in sent for name in items.GTIP_ONLY):
-        raise ApiError(
-            HTTPStatus.UNPROCESSABLE_ENTITY,
-            "field_not_for_level",
-            "Ölçü Birimi ve Kanuni Vergi Haddi yalnızca GTİP'te olur.",
-        )
-    values = {}
-    if "description" in sent:
-        values["description"] = sent["description"] or ""
-    if "unit" in sent:
-        values["unit"] = str(sent["unit"] or "")
-    if "legal_limit" in sent:
-        values["legal_limit"] = items.parse_limit(sent["legal_limit"] or "")
-    if items.edit(node, values, request.auth.pk):
+    values = _values(node, sent)
+    rates = _rate_changes(edition, node, body.rates)
+    renamed = "name" in values
+    if edition.is_current and (renamed or rates):
+        if not body.totp.strip():
+            _reject(
+                "code_required",
+                "Geçerli Sürüm'de ad ya da oran değiştirmek için doğrulayıcı "
+                "uygulamanın kodunu girin.",
+            )
+        # Last of the checks: it spends the code.
+        require_code(request.auth, body.totp)
+    edited = items.edit(edition, node, values, request.auth.pk)
+    if rates:
+        _write_rates(edition, node, rates, request.auth.pk)
+        node.edited_at = timezone.now()
+        node.edited_by_id = request.auth.pk
+        node.save(update_fields=["edited_at", "edited_by_id"])
+    if edited or rates:
         items.mark_changed(edition)
+    if renamed and edition.is_current:
+        if node.code:
+            refresh_names(edition, node.code)
+        queue_search_rebuild()
     return _detail(edition, node)
+
+
+def _history(year: int, page: int, **lookup) -> dict:
+    edition = _edition(year)
+    node = _node(edition, **lookup)
+    rows = edition.corrections.filter(code=node.code, section_no=node.section_no)
+    start = (page - 1) * HISTORY_PAGE_SIZE
+    found = list(rows[start : start + HISTORY_PAGE_SIZE])
+    emails = _emails({row.actor_id for row in found})
+    return {
+        "count": rows.count(),
+        "page": page,
+        "page_size": HISTORY_PAGE_SIZE,
+        "results": [
+            {
+                "field": row.field,
+                "group": row.group_code or None,
+                "old": row.old,
+                "new": row.new,
+                "at": row.created_at,
+                "by": emails.get(row.actor_id),
+            }
+            for row in found
+        ],
+    }
+
+
+@router.get(
+    "{year}/bolum/{no}/gecmis/",
+    response={HTTPStatus.OK: CorrectionPage, **_ERRORS},
+    operation_id="list_tariff_section_history",
+)
+def section_history(
+    request: HttpRequest,
+    year: int = _YEAR,
+    no: int = _NO,
+    page: int = Query(1, ge=1, le=MAX_PAGE),
+):
+    """The Düzeltme Kaydı of a Bölüm, newest first."""
+    return _history(year, page, section_no=no)
+
+
+@router.get(
+    "{year}/kod/{code}/gecmis/",
+    response={HTTPStatus.OK: CorrectionPage, **_ERRORS},
+    operation_id="list_tariff_code_history",
+)
+def code_history(
+    request: HttpRequest,
+    year: int = _YEAR,
+    code: str = _CODE,
+    page: int = Query(1, ge=1, le=MAX_PAGE),
+):
+    """The Düzeltme Kaydı of a Kodlu Düğüm, newest first."""
+    return _history(year, page, code=code)
 
 
 @router.get(

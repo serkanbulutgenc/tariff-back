@@ -190,12 +190,17 @@
             "title": "Legal Limit",
             "type": "boolean"
           },
+          "name": {
+            "title": "Name",
+            "type": "boolean"
+          },
           "unit": {
             "title": "Unit",
             "type": "boolean"
           }
         },
         "required": [
+          "name",
           "description",
           "unit",
           "legal_limit"
@@ -421,6 +426,97 @@
         "title": "Child",
         "type": "object"
       },
+      "CorrectionOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By"
+          },
+          "field": {
+            "enum": [
+              "name",
+              "description",
+              "unit",
+              "legal_limit",
+              "rate"
+            ],
+            "title": "Field",
+            "type": "string"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group"
+          },
+          "new": {
+            "title": "New",
+            "type": "string"
+          },
+          "old": {
+            "title": "Old",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "group",
+          "old",
+          "new",
+          "at",
+          "by"
+        ],
+        "title": "CorrectionOut",
+        "type": "object"
+      },
+      "CorrectionPage": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionOut"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "page",
+          "page_size",
+          "results"
+        ],
+        "title": "CorrectionPage",
+        "type": "object"
+      },
       "DosyaOut": {
         "properties": {
           "content_type": {
@@ -610,6 +706,33 @@
             ],
             "title": "Legal Limit"
           },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 5000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "rates": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/RateIn"
+            },
+            "maxItems": 100,
+            "title": "Rates",
+            "type": "array"
+          },
+          "totp": {
+            "default": "",
+            "maxLength": 20,
+            "title": "Totp",
+            "type": "string"
+          },
           "unit": {
             "anyOf": [
               {
@@ -693,6 +816,10 @@
             "title": "Has Description",
             "type": "boolean"
           },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
           "is_leaf": {
             "title": "Is Leaf",
             "type": "boolean"
@@ -722,6 +849,20 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "rates": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RateRow"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rates"
           },
           "section_no": {
             "anyOf": [
@@ -757,6 +898,8 @@
           "edited_at",
           "edition",
           "editable",
+          "is_current",
+          "rates",
           "ancestors",
           "description",
           "by_hand",
@@ -1514,6 +1657,108 @@
           "description"
         ],
         "title": "RateGroup",
+        "type": "object"
+      },
+      "RateIn": {
+        "description": "A percentage, or a text (not calculable), each with an optional EMY.\n\nNeither removes the group's rate.",
+        "properties": {
+          "emy_rate": {
+            "default": "",
+            "title": "Emy Rate",
+            "type": "string"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "rate": {
+            "default": "",
+            "title": "Rate",
+            "type": "string"
+          },
+          "raw": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Raw",
+            "type": "string"
+          }
+        },
+        "required": [
+          "group"
+        ],
+        "title": "RateIn",
+        "type": "object"
+      },
+      "RateRow": {
+        "description": "One Menşe Grubu's rate of a GTİP. ``calculable`` is null where none is.",
+        "properties": {
+          "by_hand": {
+            "title": "By Hand",
+            "type": "boolean"
+          },
+          "calculable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calculable"
+          },
+          "emy_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emy Rate"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "group_name": {
+            "title": "Group Name",
+            "type": "string"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw"
+          }
+        },
+        "required": [
+          "group",
+          "group_name",
+          "calculable",
+          "rate",
+          "raw",
+          "emy_rate",
+          "by_hand"
+        ],
+        "title": "RateRow",
         "type": "object"
       },
       "RecentIn": {
@@ -4853,6 +5098,16 @@
               }
             },
             "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           }
         },
         "security": [
@@ -4959,6 +5214,16 @@
               }
             },
             "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           }
         },
         "security": [
@@ -5040,6 +5305,16 @@
               }
             },
             "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           }
         },
         "security": [
@@ -5129,6 +5404,16 @@
               }
             },
             "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           }
         },
         "security": [
@@ -5137,6 +5422,110 @@
           }
         ],
         "summary": "Update Section Item",
+        "tags": [
+          "yonetim",
+          "yonetim"
+        ]
+      }
+    },
+    "/api/v1/yonetim/tarife/kalemler/{year}/bolum/{no}/gecmis/": {
+      "get": {
+        "description": "The Düzeltme Kaydı of a Bölüm, newest first.",
+        "operationId": "list_tariff_section_history",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "maximum": 2200,
+              "minimum": 2000,
+              "title": "Year",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "no",
+            "required": true,
+            "schema": {
+              "maximum": 99,
+              "minimum": 1,
+              "title": "No",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 100000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionPage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Section History",
         "tags": [
           "yonetim",
           "yonetim"
@@ -5209,6 +5598,16 @@
               }
             },
             "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           }
         },
         "security": [
@@ -5297,6 +5696,16 @@
               }
             },
             "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           }
         },
         "security": [
@@ -5305,6 +5714,109 @@
           }
         ],
         "summary": "Update Code Item",
+        "tags": [
+          "yonetim",
+          "yonetim"
+        ]
+      }
+    },
+    "/api/v1/yonetim/tarife/kalemler/{year}/kod/{code}/gecmis/": {
+      "get": {
+        "description": "The Düzeltme Kaydı of a Kodlu Düğüm, newest first.",
+        "operationId": "list_tariff_code_history",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "maximum": 2200,
+              "minimum": 2000,
+              "title": "Year",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{1,12}$",
+              "title": "Code",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 100000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionPage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "XSessionToken": []
+          }
+        ],
+        "summary": "Code History",
         "tags": [
           "yonetim",
           "yonetim"

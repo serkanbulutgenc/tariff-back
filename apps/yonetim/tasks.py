@@ -5,11 +5,18 @@ Only the worker reads the uploaded files. A real run takes a database dump first
 and writes nothing if that fails. Nothing here logs a file's content.
 """
 
+import logging
+
 from celery import shared_task
+from django.db import transaction
 
 from apps.jobs.models import Job
 from apps.jobs.tasks import JobTask
+from apps.search.index import SearchIndexError
+from apps.search.index import build_index
+from apps.search.index import switch_alias
 from apps.tariff.importer import TariffImportError
+from apps.tariff.models import Edition
 from apps.tariff.operations import load_items
 from apps.tariff.operations import load_rates
 from apps.tariff.operations import load_tree
@@ -20,6 +27,8 @@ from .models import NEEDED_FILES
 from .models import TariffJob
 from .publish import Refused
 from .publish import publish_for
+
+logger = logging.getLogger(__name__)
 
 REJECTED = "Dosya reddedildi, hiçbir şey yazılmadı; ayrıntılar raporda."
 NO_DUMP = "Veritabanı dökümü alınamadı; hiçbir şey yazılmadı."
@@ -120,3 +129,35 @@ def run_publish_job(job_id: int) -> None:
         Job.objects.fail(job_id, str(exc))
         return
     TariffJob.objects.filter(pk=tariff.pk).update(report=report, step="")
+
+
+@shared_task(
+    name="yonetim.arama_yenile",
+    autoretry_for=(SearchIndexError,),
+    retry_backoff=True,
+    max_retries=5,
+    soft_time_limit=SOFT_LIMIT,
+    time_limit=HARD_LIMIT,
+)
+def rebuild_search() -> None:
+    """Index the Geçerli Sürüm again after a name was edited.
+
+    A name is also in the path of everything below it, so the whole index is built.
+    """
+    with transaction.atomic():
+        # Held until the alias has moved: a publish or another rebuild waits.
+        edition = Edition.objects.select_for_update().filter(is_current=True).first()
+        if edition:
+            switch_alias(build_index(edition))
+
+
+def queue_search_rebuild() -> None:
+    """Once the transaction commits. The save stands even if the queue is down."""
+
+    def send() -> None:
+        try:
+            rebuild_search.apply_async(retry=False)
+        except Exception:
+            logger.exception("could not queue the search rebuild")
+
+    transaction.on_commit(send)
