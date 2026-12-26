@@ -83,6 +83,8 @@ class Node(MP_Node):
     code = models.CharField(max_length=12, blank=True)
     section_no = models.PositiveSmallIntegerField(null=True, blank=True)
     name = models.TextField()
+    # Elle Düzeltme of the name: a re-import of the same draft keeps it.
+    name_by_hand = models.BooleanField(default=False)
     # Açıklama, markdown. Sections and coded nodes.
     description_detail = models.TextField(blank=True)
     # GTİP only, both. Never used by the calculator.
@@ -181,3 +183,72 @@ class Rate(models.Model):
 
     def __str__(self):
         return f"{self.node_id}/{self.group_id}"
+
+
+class RateEdit(models.Model):
+    """Elle Düzeltme of one rate (ADR 0006).
+
+    Named by Kod and Menşe Grubu code, not by rows: an import recreates those.
+    """
+
+    edition = models.ForeignKey(
+        Edition,
+        on_delete=models.CASCADE,
+        related_name="rate_edits",
+    )
+    code = models.CharField(max_length=12)
+    group_code = models.CharField(max_length=20)
+    # The rate was removed: the other fields say nothing.
+    removed = models.BooleanField(default=False)
+    calculable = models.BooleanField(default=False)
+    rate = models.DecimalField(max_digits=6, decimal_places=3, null=True, blank=True)
+    raw = models.TextField(blank=True)
+    emy_rate = models.DecimalField(
+        max_digits=6,
+        decimal_places=3,
+        null=True,
+        blank=True,
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["edition", "code", "group_code"],
+                name="tariff_unique_rate_edit",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.edition_id} {self.code}/{self.group_code}"
+
+
+class Correction(models.Model):
+    """A Düzeltme Kaydı: one value changed by hand, as it was and as it became."""
+
+    edition = models.ForeignKey(
+        Edition,
+        on_delete=models.CASCADE,
+        related_name="corrections",
+    )
+    # One of the two names the item.
+    code = models.CharField(max_length=12, blank=True)
+    section_no = models.PositiveSmallIntegerField(null=True, blank=True)
+    # "name", "description", "unit", "legal_limit" or "rate".
+    field = models.CharField(max_length=20)
+    # Only a rate has it.
+    group_code = models.CharField(max_length=20, blank=True)
+    # As read by people; empty where there was, or is, nothing.
+    old = models.TextField(blank=True)
+    new = models.TextField(blank=True)
+    # The Hesap's id only, as in TariffJob.actor_id.
+    actor_id = models.PositiveBigIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        indexes = [
+            models.Index(fields=["edition", "code", "section_no"]),
+        ]
+
+    def __str__(self):
+        return f"{self.code or self.section_no} {self.field}"

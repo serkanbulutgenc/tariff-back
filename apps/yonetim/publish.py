@@ -8,6 +8,7 @@ authenticator app. Nothing here logs an e-mail address; the Hesap is its id.
 """
 
 import logging
+from http import HTTPStatus
 
 from allauth.mfa.totp.internal.auth import TOTP
 from django.core.cache import cache
@@ -16,6 +17,7 @@ from apps.search.index import SearchIndexError
 from apps.tariff.models import Edition
 from apps.tariff.publishing import PublishError
 from apps.tariff.publishing import publish_edition
+from config.errors import ApiError
 
 from .guard import totp_of
 from .models import TariffJob
@@ -54,6 +56,23 @@ def code_is_good(user, code: str) -> bool:
     except ValueError:
         cache.set(key, 1, timeout=WRONG_WINDOW)
     return False
+
+
+def require_code(user, code: str) -> None:
+    """Raise unless ``code`` is good. Call it last of the checks: it spends it."""
+    if is_locked(user.pk):
+        raise ApiError(
+            HTTPStatus.TOO_MANY_REQUESTS,
+            "too_many_codes",
+            "Çok fazla yanlış kod girildi; biraz sonra yeniden deneyin.",
+        )
+    if not code_is_good(user, code):
+        raise ApiError(
+            HTTPStatus.UNPROCESSABLE_ENTITY,
+            "bad_code",
+            "Kod geçersiz ya da daha önce kullanılmış. Doğrulayıcı uygulamadaki "
+            "yeni kodu bekleyip yeniden girin.",
+        )
 
 
 def publish_for(tariff: TariffJob) -> str:

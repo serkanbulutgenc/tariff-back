@@ -94,9 +94,11 @@ def limit_reached(kind: str, limit: int, message: str) -> ApiError:
     )
 
 
-def refresh_names(edition: Edition) -> None:
-    """Take over the edition's names for the Kods it still has."""
+def refresh_names(edition: Edition, code: str = "") -> None:
+    """Take over the edition's names for the Kods it still has, or for ``code``."""
     nodes = coded_nodes(Node.objects.filter(edition=edition))
+    if code:
+        nodes = nodes.filter(code=code)
     nodes = nodes.filter(code=OuterRef("code"))
     for model in apps.get_models():
         if issubclass(model, SavedCode):

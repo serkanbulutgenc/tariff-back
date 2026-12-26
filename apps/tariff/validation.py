@@ -79,6 +79,7 @@ class Rule(StrEnum):
     CHILDLESS_GROUPING = "Alt satırı olmayan Gruplama Satırı"
     RESERVED_EMPTY = "Saklı tutulan Fasıl boş"
     LOST_EDITS = "Elle düzeltmesi olan kalem yeni ağaçta yok; düzeltme silinir"
+    KEPT_EDITS = "Elle düzeltilmiş, dosyadaki farklı; elle yazılan korunur"
     # Rates import.
     CSV_FORMAT = "CSV biçimi"
     GROUP = "Menşe Grubu sözlüğü"
@@ -88,6 +89,7 @@ class Rule(StrEnum):
     RATE_VALUE = "Oran alanları"
     MISSING_GENERAL = "DU satırı olmayan GTİP"
     UNUSED_GROUP = "Kullanılmayan Menşe Grubu"
+    LOST_RATE_EDITS = "Elle düzeltilmiş oranın yeri yok; düzeltme uygulanmadı"
     # Items import.
     ITEM_ROW = "Kalem satırı"
     ITEM_VALUE = "Kalem değeri"

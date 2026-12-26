@@ -17,6 +17,7 @@ from .models import Edition
 from .models import Level
 from .models import OriginGroup
 from .models import Rate
+from .rate_edits import apply_rate_edits
 from .validation import Report
 from .validation import Rule
 
@@ -101,6 +102,8 @@ def import_rates(
         raise TariffImportError(report)
     for code in groups.keys() - {rate.group.code for rate in rates}:
         report.warn(Rule.UNUSED_GROUP, f"{code}: hiçbir oran satırında yok.")
+    # After the file is judged: what the Yönetici set by hand goes on top.
+    rates = apply_rate_edits(edition, rates, groups, gtips, report)
     ordered = sorted(groups.values(), key=lambda g: (g.order, g.code))
     if not dry_run:
         # Cascades to the previous rates.
@@ -233,7 +236,7 @@ def _values(row: dict) -> tuple[bool, Decimal | None, Decimal | None, list[str]]
     numbers = {}
     for name in ("rate", "emy_rate"):
         text = row[name]
-        numbers[name] = _percent(text)
+        numbers[name] = parse_percent(text)
         if text and numbers[name] is None:
             problems.append(
                 f"'{name}' 0-{MAX_PERCENT} arasında, ondalık nokta ile ve en çok "
@@ -242,7 +245,7 @@ def _values(row: dict) -> tuple[bool, Decimal | None, Decimal | None, list[str]]
     return bool(calculable), numbers["rate"], numbers["emy_rate"], problems
 
 
-def _percent(text: str) -> Decimal | None:
+def parse_percent(text: str) -> Decimal | None:
     if not PERCENT.fullmatch(text):
         return None
     value = Decimal(text)

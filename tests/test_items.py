@@ -153,7 +153,12 @@ def test_edit_read_and_clear_one_item(client, admin):
     assert body == read(client, admin, HORSE)
     assert body["description"] == "**At**\nnotu"
     assert (body["unit"], body["legal_limit"]) == ("Baş", "250")
-    assert body["by_hand"] == {"description": True, "unit": True, "legal_limit": True}
+    assert body["by_hand"] == {
+        "name": False,
+        "description": True,
+        "unit": True,
+        "legal_limit": True,
+    }
     assert (body["edited_by"], body["editable"]) == ("yonetici@example.com", True)
     assert body["edited_at"]
     assert body["ancestors"][0]["kind"] == "section"
@@ -173,6 +178,7 @@ def test_only_a_changed_field_becomes_a_hand_edit(client, admin):
     body = edit(client, admin, HORSE, description="", unit="Adet", legal_limit=None)
 
     assert body["by_hand"] == {
+        "name": False,
         "description": False,
         "unit": True,
         "legal_limit": False,

@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 from django.db import transaction
 
 from .items import carry_over
+from .items import kept_names
 from .items import lost_hand_edits
 from .models import Edition
 from .models import Node
@@ -50,6 +51,8 @@ def import_tariff(
         raise TariffImportError(report)
     for message in lost_hand_edits(nodes, year):
         report.warn(Rule.LOST_EDITS, message)
+    for message in kept_names(nodes, year):
+        report.warn(Rule.KEPT_EDITS, message)
     if not dry_run:
         _write(nodes, year)
     return len(nodes), report

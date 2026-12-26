@@ -33,8 +33,7 @@ from .models import FILE_NAMES
 from .models import NEEDED_FILES
 from .models import TariffJob
 from .models import TariffUpload
-from .publish import code_is_good
-from .publish import is_locked
+from .publish import require_code
 from .tasks import run_publish_job
 from .tasks import run_tariff_job
 
@@ -380,20 +379,8 @@ def publish(request: HttpRequest, body: PublishIn):
             "tariff_job_running",
             "Bir tarife işi sürüyor; bitmesini bekleyin.",
         )
-    if is_locked(user.pk):
-        raise ApiError(
-            HTTPStatus.TOO_MANY_REQUESTS,
-            "too_many_codes",
-            "Çok fazla yanlış kod girildi; biraz sonra yeniden deneyin.",
-        )
     # Last of the checks: it spends the code.
-    if not code_is_good(user, body.code):
-        raise ApiError(
-            HTTPStatus.UNPROCESSABLE_ENTITY,
-            "bad_code",
-            "Kod geçersiz ya da daha önce kullanılmış. Doğrulayıcı uygulamadaki "
-            "yeni kodu bekleyip yeniden girin.",
-        )
+    require_code(user, body.code)
     kind = (
         TariffJob.Kind.ROLLBACK
         if edition.published_at is not None
