@@ -517,6 +517,45 @@
         "title": "CorrectionPage",
         "type": "object"
       },
+      "Country": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "Country",
+        "type": "object"
+      },
+      "CountryList": {
+        "properties": {
+          "countries": {
+            "items": {
+              "$ref": "#/components/schemas/Country"
+            },
+            "title": "Countries",
+            "type": "array"
+          },
+          "edition": {
+            "title": "Edition",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "edition",
+          "countries"
+        ],
+        "title": "CountryList",
+        "type": "object"
+      },
       "DosyaOut": {
         "properties": {
           "content_type": {
@@ -1161,6 +1200,32 @@
         "title": "LinkedCode",
         "type": "object"
       },
+      "Member": {
+        "description": "An Ülke of a Menşe Grubu; ``note`` is such as a sector exclusion.",
+        "properties": {
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "country",
+          "note"
+        ],
+        "title": "Member",
+        "type": "object"
+      },
       "Meta": {
         "properties": {
           "default_kdv_rate": {
@@ -1226,6 +1291,17 @@
           "edition": {
             "title": "Edition",
             "type": "integer"
+          },
+          "has_membership": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Membership"
           },
           "is_leaf": {
             "title": "Is Leaf",
@@ -1603,6 +1679,13 @@
           "group": {
             "$ref": "#/components/schemas/RateGroup"
           },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/Member"
+            },
+            "title": "Members",
+            "type": "array"
+          },
           "rate": {
             "anyOf": [
               {
@@ -1631,7 +1714,8 @@
           "calculable",
           "rate",
           "raw",
-          "emy_rate"
+          "emy_rate",
+          "members"
         ],
         "title": "Rate",
         "type": "object"
@@ -3047,6 +3131,36 @@
           }
         },
         "summary": "Calculate Taxes"
+      }
+    },
+    "/api/v1/countries/": {
+      "get": {
+        "description": "Every Ülke. Which Menşe Grubu holds it is on the GTİP.",
+        "operationId": "list_countries",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountryList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "List Countries"
       }
     },
     "/api/v1/me/delete/": {

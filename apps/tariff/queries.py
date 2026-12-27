@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 from django.db.models import Q
 
 from .models import Level
+from .models import Membership
 from .models import Node
 
 if TYPE_CHECKING:
@@ -58,8 +59,15 @@ def ancestors_of(node: Node) -> list[dict]:
 
 def rates_of(node: Node) -> list[dict]:
     rates = node.rates.select_related("group").order_by("group__order", "group__code")
+    members: dict[str, list] = {}
+    rows = Membership.objects.filter(edition_id=node.edition_id)
+    for row in rows.order_by("country_id"):
+        members.setdefault(row.group_code, []).append(
+            {"country": row.country_id, "note": row.note or None},
+        )
     return [
         {
+            "members": members.get(rate.group.code, []),
             "group": {
                 "code": rate.group.code,
                 "name": rate.group.name,

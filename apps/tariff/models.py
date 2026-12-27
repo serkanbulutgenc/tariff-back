@@ -185,6 +185,44 @@ class Rate(models.Model):
         return f"{self.node_id}/{self.group_id}"
 
 
+class Country(models.Model):
+    """An Ülke: shared by every edition; loaded from ``countries.csv``."""
+
+    # ISO 3166-1 alpha-2, and XK for Kosovo.
+    code = models.CharField(max_length=2, primary_key=True)
+    name = models.CharField(max_length=100)
+
+    def __str__(self):
+        return f"{self.code} {self.name}"
+
+
+class Membership(models.Model):
+    """An Ülke in one of an edition's Menşe Grubu.
+
+    Named by the group's code, not its row: a rates import recreates the groups.
+    """
+
+    edition = models.ForeignKey(
+        Edition,
+        on_delete=models.CASCADE,
+        related_name="memberships",
+    )
+    group_code = models.CharField(max_length=20)
+    country = models.ForeignKey(Country, on_delete=models.PROTECT, related_name="+")
+    note = models.TextField(blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["edition", "group_code", "country"],
+                name="tariff_unique_membership",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.edition_id} {self.group_code}/{self.country_id}"
+
+
 class RateEdit(models.Model):
     """Elle Düzeltme of one rate (ADR 0006).
 
