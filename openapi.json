@@ -1112,6 +1112,12 @@
       },
       "JobIn": {
         "properties": {
+          "code": {
+            "default": "",
+            "maxLength": 20,
+            "title": "Code",
+            "type": "string"
+          },
           "dry_run": {
             "title": "Dry Run",
             "type": "boolean"
@@ -1120,7 +1126,8 @@
             "enum": [
               "tree",
               "rates",
-              "items"
+              "items",
+              "members"
             ],
             "title": "Kind",
             "type": "string"
@@ -1157,6 +1164,10 @@
             "title": "Items",
             "type": "integer"
           },
+          "members": {
+            "title": "Members",
+            "type": "integer"
+          },
           "rates": {
             "title": "Rates",
             "type": "integer"
@@ -1170,7 +1181,8 @@
           "tree",
           "rates",
           "groups",
-          "items"
+          "items",
+          "members"
         ],
         "title": "Limits",
         "type": "object"
@@ -2257,6 +2269,7 @@
               "tree",
               "rates",
               "items",
+              "members",
               "publish",
               "rollback"
             ],
@@ -2372,6 +2385,7 @@
               "tree",
               "rates",
               "items",
+              "members",
               "publish",
               "rollback"
             ],
@@ -2580,6 +2594,17 @@
             ],
             "title": "Items Size"
           },
+          "members_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Members Size"
+          },
           "rates_size": {
             "anyOf": [
               {
@@ -2609,7 +2634,8 @@
           "tree_size",
           "rates_size",
           "groups_size",
-          "items_size"
+          "items_size",
+          "members_size"
         ],
         "title": "UploadOut",
         "type": "object"
@@ -6059,6 +6085,18 @@
                       }
                     ],
                     "title": "Items"
+                  },
+                  "members": {
+                    "anyOf": [
+                      {
+                        "format": "binary",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Members"
                   },
                   "rates": {
                     "anyOf": [

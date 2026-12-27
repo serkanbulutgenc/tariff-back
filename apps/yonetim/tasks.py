@@ -18,6 +18,7 @@ from apps.search.index import switch_alias
 from apps.tariff.importer import TariffImportError
 from apps.tariff.models import Edition
 from apps.tariff.operations import load_items
+from apps.tariff.operations import load_members
 from apps.tariff.operations import load_rates
 from apps.tariff.operations import load_tree
 
@@ -55,8 +56,16 @@ def _step(tariff: TariffJob, text: str) -> None:
 
 def _run(tariff: TariffJob) -> str:
     upload = tariff.upload
-    needed = NEEDED_FILES[tariff.kind]
-    if upload is None or not all(upload.path(kind).is_file() for kind in needed):
+    if upload is None:
+        raise FileNotFoundError
+    needed = list(NEEDED_FILES[tariff.kind])
+    with_members = (
+        tariff.kind == TariffJob.Kind.RATES and upload.members_size is not None
+    )
+    if with_members:
+        # Uploaded with them, so a lost file must not be taken for "not sent".
+        needed.append("members")
+    if not all(upload.path(kind).is_file() for kind in needed):
         raise FileNotFoundError
     if not tariff.dry_run:
         _step(tariff, "Veritabanı dökümü alınıyor")
@@ -70,6 +79,12 @@ def _run(tariff: TariffJob) -> str:
             dry_run=tariff.dry_run,
             budget=ITEMS_LIST_BUDGET,
         )
+    if tariff.kind == TariffJob.Kind.MEMBERS:
+        return load_members(
+            upload.path("members"),
+            tariff.year,
+            dry_run=tariff.dry_run,
+        )
     if tariff.kind == TariffJob.Kind.TREE:
         return load_tree(upload.path("tree"), tariff.year, dry_run=tariff.dry_run)
     return load_rates(
@@ -77,6 +92,7 @@ def _run(tariff: TariffJob) -> str:
         upload.path("groups"),
         tariff.year,
         dry_run=tariff.dry_run,
+        members=upload.path("members") if with_members else None,
     )
 
 
