@@ -90,6 +90,9 @@ class Rule(StrEnum):
     MISSING_GENERAL = "DU satırı olmayan GTİP"
     UNUSED_GROUP = "Kullanılmayan Menşe Grubu"
     LOST_RATE_EDITS = "Elle düzeltilmiş oranın yeri yok; düzeltme uygulanmadı"
+    # Membership load.
+    MEMBER_ROW = "Üyelik satırı"
+    EMPTY_GROUP = "Üyesi olmayan Menşe Grubu"
     # Items import.
     ITEM_ROW = "Kalem satırı"
     ITEM_VALUE = "Kalem değeri"

@@ -261,6 +261,7 @@ def test_a_gtip_has_rates_in_group_order(client):
         "rate": "12.5",
         "raw": None,
         "emy_rate": None,
+        "members": [],
     }
     assert rates[2]["calculable"] is False
     assert rates[2]["rate"] is None

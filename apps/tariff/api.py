@@ -16,6 +16,7 @@ from .calculator import parse_cif
 from .calculator import parse_igv_rate
 from .calculator import parse_kdv_rate
 from .calculator import reject
+from .models import Country
 from .models import Edition
 from .models import Level
 from .queries import ancestors_of
@@ -24,6 +25,7 @@ from .queries import decimal_text
 from .queries import rates_of
 from .schemas import Calculation
 from .schemas import CalculationIn
+from .schemas import CountryList
 from .schemas import ErrorOut
 from .schemas import Meta
 from .schemas import NodeDetail
@@ -177,9 +179,25 @@ def get_node(request: HttpRequest, response: HttpResponse, code: str):
     }
     if node.level == Level.GTIP:
         body["rates"] = rates_of(node)
+        body["has_membership"] = edition.memberships.exists()
         body["unit"] = node.unit or None
         body["legal_limit"] = decimal_text(node.legal_limit)
     return body
+
+
+@router.get(
+    "countries/",
+    response={HTTPStatus.OK: CountryList, HTTPStatus.SERVICE_UNAVAILABLE: ErrorOut},
+    operation_id="list_countries",
+)
+def list_countries(request: HttpRequest, response: HttpResponse):
+    """Every Ülke. Which Menşe Grubu holds it is on the GTİP."""
+    edition = current_edition()
+    countries = list(Country.objects.order_by("code").values("code", "name"))
+    # The list changes with a deploy, without a new publish.
+    digest = hashlib.sha256(repr(countries).encode()).hexdigest()[:12]
+    cached = _not_modified(request, response, edition, variant=f"-{digest}")
+    return cached or {"edition": edition.year, "countries": countries}
 
 
 @router.get(

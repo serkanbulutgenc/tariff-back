@@ -127,7 +127,8 @@ def tariff_data() -> str:
     from io import StringIO  # noqa: PLC0415
 
     out = StringIO()
-    call_command("dumpdata", "tariff", stdout=out)
+    # The Ülke are there from the migrations on.
+    call_command("dumpdata", "tariff", exclude=["tariff.country"], stdout=out)
     return out.getvalue().strip()
 
 

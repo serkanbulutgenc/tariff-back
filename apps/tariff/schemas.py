@@ -63,6 +63,23 @@ class RateGroup(Schema):
     description: str
 
 
+class Member(Schema):
+    """An Ülke of a Menşe Grubu; ``note`` is such as a sector exclusion."""
+
+    country: str
+    note: str | None
+
+
+class Country(Schema):
+    code: str
+    name: str
+
+
+class CountryList(Schema):
+    edition: int
+    countries: list[Country]
+
+
 class Rate(Schema):
     """Percentages are decimal text. ``raw`` explains a non-calculable rate."""
 
@@ -71,6 +88,7 @@ class Rate(Schema):
     rate: str | None
     raw: str | None
     emy_rate: str | None
+    members: list[Member]
 
 
 class NodeIndexEntry(Schema):
@@ -104,6 +122,8 @@ class NodeDetail(Schema):
     unit: Unit | None = None
     # Kanuni Vergi Haddi, percent as decimal text. Information only.
     legal_limit: str | None = None
+    # Only a GTİP. False: the edition has no Ülke membership to pick from.
+    has_membership: bool | None = None
 
 
 class CalculationIn(Schema):
