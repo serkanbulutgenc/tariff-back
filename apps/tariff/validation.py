@@ -93,6 +93,7 @@ class Rule(StrEnum):
     # Membership load.
     MEMBER_ROW = "Üyelik satırı"
     EMPTY_GROUP = "Üyesi olmayan Menşe Grubu"
+    LOST_MEMBER_EDITS = "Elle düzeltilmiş üyeliğin grubu yok; düzeltme uygulanmadı"
     # Items import.
     ITEM_ROW = "Kalem satırı"
     ITEM_VALUE = "Kalem değeri"
