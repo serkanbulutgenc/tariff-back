@@ -223,6 +223,36 @@ class Membership(models.Model):
         return f"{self.edition_id} {self.group_code}/{self.country_id}"
 
 
+class MembershipEdit(models.Model):
+    """Elle Düzeltme of one Ülke in one Menşe Grubu (ADR 0006 and 0007).
+
+    The whole membership: an addition, a removal or a note. Named like
+    ``Membership``, by the group's code, so that a load applies it again.
+    """
+
+    edition = models.ForeignKey(
+        Edition,
+        on_delete=models.CASCADE,
+        related_name="membership_edits",
+    )
+    group_code = models.CharField(max_length=20)
+    country = models.ForeignKey(Country, on_delete=models.PROTECT, related_name="+")
+    # Not in the group, whatever a file says.
+    removed = models.BooleanField(default=False)
+    note = models.TextField(blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["edition", "group_code", "country"],
+                name="tariff_unique_membership_edit",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.edition_id} {self.group_code}/{self.country_id}"
+
+
 class RateEdit(models.Model):
     """Elle Düzeltme of one rate (ADR 0006).
 
@@ -271,10 +301,12 @@ class Correction(models.Model):
     # One of the two names the item.
     code = models.CharField(max_length=12, blank=True)
     section_no = models.PositiveSmallIntegerField(null=True, blank=True)
-    # "name", "description", "unit", "legal_limit" or "rate".
+    # "name", "description", "unit", "legal_limit", "rate" or "member".
     field = models.CharField(max_length=20)
-    # Only a rate has it.
+    # A rate has it, and a membership, which names no item.
     group_code = models.CharField(max_length=20, blank=True)
+    # The Ülke of a membership.
+    country = models.CharField(max_length=2, blank=True)
     # As read by people; empty where there was, or is, nothing.
     old = models.TextField(blank=True)
     new = models.TextField(blank=True)

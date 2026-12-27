@@ -248,7 +248,7 @@ class ItemIn(Schema):
     legal_limit: Limit | None = None
 
 
-def _edition(year: int, *, lock: bool = False) -> Edition:
+def find_edition(year: int, *, lock: bool = False) -> Edition:
     rows = Edition.objects.select_for_update() if lock else Edition.objects.all()
     edition = rows.filter(year=year).first()
     if edition is None:
@@ -304,7 +304,7 @@ def _rate_rows(edition: Edition, node: Node) -> list[dict]:
     return rows
 
 
-def _emails(ids) -> dict:
+def emails_of(ids) -> dict:
     users = get_user_model().objects.filter(pk__in=ids)
     return dict(users.values_list("pk", "email"))
 
@@ -312,7 +312,7 @@ def _emails(ids) -> dict:
 def _detail(edition: Edition, node: Node) -> dict:
     editor = None
     if node.edited_by_id:
-        editor = _emails([node.edited_by_id]).get(node.edited_by_id)
+        editor = emails_of([node.edited_by_id]).get(node.edited_by_id)
     return {
         **_summary(node),
         "edition": edition.year,
@@ -385,7 +385,7 @@ def list_items(  # noqa: PLR0913, PLR0917
     ``level=section`` the top. ``empty`` lists the items the field applies to that
     have no value: unit and limit, GTİPs only.
     """
-    found = _edition(edition)
+    found = find_edition(edition)
     rows = found.nodes.exclude(level=Level.GROUPING)
     if parent_section is not None:
         rows = rows.filter(
@@ -451,7 +451,7 @@ def get_item_tree(
     Without a parent, the Bölümler. Grouping rows stay, with their rows nested,
     and nothing is paged. ``parent_code`` wins over ``parent_section``.
     """
-    edition = _edition(year)
+    edition = find_edition(year)
     if parent_code is not None:
         parent = _node(edition, code=parent_code)
     elif parent_section is not None:
@@ -471,7 +471,7 @@ def get_item_tree(
 
 
 def _read(year: int, **lookup) -> dict:
-    edition = _edition(year)
+    edition = find_edition(year)
     return _detail(edition, _node(edition, **lookup))
 
 
@@ -590,7 +590,7 @@ def _values(node: Node, sent: dict) -> dict:
 @transaction.atomic
 def _update(request: HttpRequest, year: int, body: ItemIn, **lookup) -> dict:
     # Locked, as every writer of these fields does.
-    edition = _edition(year, lock=True)
+    edition = find_edition(year, lock=True)
     if not items.is_writable(edition):
         raise ApiError(
             HTTPStatus.CONFLICT,
@@ -627,12 +627,12 @@ def _update(request: HttpRequest, year: int, body: ItemIn, **lookup) -> dict:
 
 
 def _history(year: int, page: int, **lookup) -> dict:
-    edition = _edition(year)
+    edition = find_edition(year)
     node = _node(edition, **lookup)
     rows = edition.corrections.filter(code=node.code, section_no=node.section_no)
     start = (page - 1) * HISTORY_PAGE_SIZE
     found = list(rows[start : start + HISTORY_PAGE_SIZE])
-    emails = _emails({row.actor_id for row in found})
+    emails = emails_of({row.actor_id for row in found})
     return {
         "count": rows.count(),
         "page": page,
