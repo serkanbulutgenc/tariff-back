@@ -164,7 +164,8 @@ def get_node(request: HttpRequest, response: HttpResponse, code: str):
     node = edition.nodes.filter(code=code).first() if code.isdigit() else None
     if node is None:
         raise ApiError(HTTPStatus.NOT_FOUND, "node_not_found", "Kod bulunamadı.")
-    cached = _not_modified(request, response, edition)
+    # The body gained the Ülke fields with a deploy: older tags must not match.
+    cached = _not_modified(request, response, edition, variant="-members")
     if cached:
         return cached
     body = {

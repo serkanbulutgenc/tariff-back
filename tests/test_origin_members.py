@@ -203,3 +203,16 @@ def test_every_country_is_listed(client, draft, files):
     assert countries == expected
     assert {"code": "XK", "name": "Kosova"} in countries
     assert {"code": "DE", "name": "Almanya"} in countries
+
+
+def test_a_response_cached_before_the_ulke_fields_is_sent_again(client, draft, files):
+    load_rates(files())
+    publish()
+    url = f"/api/v1/nodes/{GTIP}/"
+    tag = client.get(url)["ETag"]
+    old_tag = tag.replace("-members", "")
+
+    response = client.get(url, HTTP_IF_NONE_MATCH=old_tag)
+
+    assert old_tag != tag
+    assert response.status_code == HTTPStatus.OK
