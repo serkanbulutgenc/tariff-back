@@ -89,14 +89,14 @@ def limit_of(value: object) -> str | None:
     return text if LIMIT.fullmatch(text) else None
 
 
-def _text(value: object) -> str:
+def cell_text(value: object) -> str:
     """A cell without the spaces around it; a whole number without ".0"."""
     if isinstance(value, float) and value == int(value):
         value = int(value)
     return str(value).strip()
 
 
-def _is_heading(cells: list[str]) -> bool:
+def is_heading(cells: list[str]) -> bool:
     """A column heading, repeated on later pages."""
     code, name, unit, limit = cells
     return (
@@ -119,8 +119,8 @@ def read_chapter(
     current: list | None = None
     for number, row in enumerate(rows, start=1):
         row = [*row, "", "", "", ""][:4]  # noqa: PLW2901
-        cells = [_text(value) for value in row]
-        if _is_heading(cells):
+        cells = [cell_text(value) for value in row]
+        if is_heading(cells):
             continue
         place = f"{where} row {number}"
         code = re.sub(r" +", ".", cells[0]).rstrip(".")

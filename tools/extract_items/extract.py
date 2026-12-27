@@ -71,7 +71,7 @@ def read_tree(path: Path) -> Tree:
     return tree
 
 
-def _folder(source: Path, ending: str) -> Path:
+def folder_of(source: Path, ending: str) -> Path:
     found = [path for path in source.glob(f"*{ending}") if path.is_dir()]
     if len(found) != 1:
         msg = f"{source} must hold one folder named '… {ending}'."
@@ -79,7 +79,7 @@ def _folder(source: Path, ending: str) -> Path:
     return found[0]
 
 
-def _files(folder: Path, pattern: re.Pattern) -> dict[str, list[Path]]:
+def files_of(folder: Path, pattern: re.Pattern) -> dict[str, list[Path]]:
     """``{two-digit chapter: its files}``."""
     files: dict[str, list[Path]] = {}
     for path in sorted(folder.iterdir()):
@@ -90,7 +90,7 @@ def _files(folder: Path, pattern: re.Pattern) -> dict[str, list[Path]]:
 
 def read_gtips(folder: Path, tree: Tree, errors: list[str]) -> dict:
     """``{code: (unit, limit)}`` of every chapter sheet."""
-    files = _files(folder, CHAPTER_FILE)
+    files = files_of(folder, CHAPTER_FILE)
     errors += [
         f"No sheet for chapter {chapter}."
         for chapter in tree.chapters
@@ -111,7 +111,7 @@ def read_gtips(folder: Path, tree: Tree, errors: list[str]) -> dict:
 
 def read_notes(folder: Path, tree: Tree, errors: list[str]) -> tuple[dict, dict]:
     """The Açıklama of the Bölümler and of the Fasıllar, for those with notes."""
-    files = _files(folder, NOTES_FILE)
+    files = files_of(folder, NOTES_FILE)
     first_of = {codes[0]: number for number, codes in tree.sections.items()}
     sections: dict[int, str] = {}
     chapters: dict[str, str] = {}
@@ -139,8 +139,8 @@ def extract(source: Path, tree_file: Path, out: Path) -> str:
     """Write ``out`` and return the summary. Nothing is written on any error."""
     errors: list[str] = []
     tree = read_tree(tree_file)
-    gtips = read_gtips(_folder(source, "TGTC"), tree, errors)
-    sections, chapters = read_notes(_folder(source, "FASIL NOTLARI"), tree, errors)
+    gtips = read_gtips(folder_of(source, "TGTC"), tree, errors)
+    sections, chapters = read_notes(folder_of(source, "FASIL NOTLARI"), tree, errors)
     if errors:
         raise ExtractError("\n".join(errors))
     rows = [("", number, "", "", text) for number, text in sorted(sections.items())]
