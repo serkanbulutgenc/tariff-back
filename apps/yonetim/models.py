@@ -13,12 +13,15 @@ FILE_NAMES = {
     "rates": "rates.csv",
     "groups": "groups.csv",
     "items": "items.csv",
+    "members": "members.csv",
 }
-# The files each kind of import reads.
+# The files each kind of import needs; a rates import also reads members.csv
+# when it was uploaded with them.
 NEEDED_FILES = {
     "tree": ["tree"],
     "rates": ["rates", "groups"],
     "items": ["items"],
+    "members": ["members"],
 }
 
 
@@ -32,6 +35,7 @@ class TariffUpload(models.Model):
     rates_size = models.PositiveIntegerField(null=True, blank=True)
     groups_size = models.PositiveIntegerField(null=True, blank=True)
     items_size = models.PositiveIntegerField(null=True, blank=True)
+    members_size = models.PositiveIntegerField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at", "-pk"]
@@ -58,6 +62,8 @@ class TariffJob(models.Model):
         RATES = "rates", "Oranlar"
         # May also write to the Geçerli Sürüm (ADR 0005).
         ITEMS = "items", "Kalem bilgileri"
+        # The membership alone; may also write to the Geçerli Sürüm (ADR 0007).
+        MEMBERS = "members", "Ülke üyelikleri"
         # tariff-infra#109: no files, no dump; a Taslak Sürüm made Geçerli, or a
         # published one made Geçerli again.
         PUBLISH = "publish", "Yayınlama"

@@ -42,7 +42,13 @@ MB = 1024 * 1024
 # worker: reading the rates takes about 150 MB over an idle process, of the 300 MB
 # it has to spare, so a rates file much beyond 2.5 times the real one would be
 # killed for memory. Raise it together with the worker's limit.
-LIMITS = {"tree": 16 * MB, "rates": 10 * MB, "groups": 1 * MB, "items": 8 * MB}
+LIMITS = {
+    "tree": 16 * MB,
+    "rates": 10 * MB,
+    "groups": 1 * MB,
+    "items": 8 * MB,
+    "members": 1 * MB,
+}
 KEEP_UPLOADS = 5
 RECENT_JOBS = 10
 # Nothing runs longer than the worker's hard limit (30 minutes), so a job still
@@ -85,12 +91,13 @@ class UploadOut(Schema):
     rates_size: int | None
     groups_size: int | None
     items_size: int | None
+    members_size: int | None
 
 
 class TariffJobOut(Schema):
     id: int
     upload_id: int | None
-    kind: Literal["tree", "rates", "items", "publish", "rollback"]
+    kind: Literal["tree", "rates", "items", "members", "publish", "rollback"]
     year: int
     dry_run: bool
     state: Literal["queued", "running", "succeeded", "failed"]
@@ -112,6 +119,7 @@ class Limits(Schema):
     rates: int
     groups: int
     items: int
+    members: int
 
 
 class Overview(Schema):
@@ -123,10 +131,13 @@ class Overview(Schema):
 
 class JobIn(Schema):
     upload_id: int = Field(..., ge=1, le=MAX_ID)
-    kind: Literal["tree", "rates", "items"]
+    kind: Literal["tree", "rates", "items", "members"]
     year: int = Field(..., ge=MIN_YEAR, le=MAX_YEAR)
     # False only after a dry run of these very files for this year succeeded.
     dry_run: bool
+    # Of the authenticator app, one not used before: needed to apply the
+    # membership alone to the Geçerli Sürüm.
+    code: str = Field("", max_length=20)
 
 
 class PublishIn(Schema):
@@ -232,15 +243,22 @@ def overview(request: HttpRequest):
     response={HTTPStatus.CREATED: UploadOut, **_ERRORS},
     operation_id="upload_tariff_files",
 )
-def upload(
+def upload(  # noqa: PLR0913, PLR0917
     request: HttpRequest,
     tree: UploadedFile | None = File(None),  # noqa: B008
     rates: UploadedFile | None = File(None),  # noqa: B008
     groups: UploadedFile | None = File(None),  # noqa: B008
     items: UploadedFile | None = File(None),  # noqa: B008
+    members: UploadedFile | None = File(None),  # noqa: B008
 ):
     """Keep the files, under fixed names, for the dry run and the import."""
-    sent = {"tree": tree, "rates": rates, "groups": groups, "items": items}
+    sent = {
+        "tree": tree,
+        "rates": rates,
+        "groups": groups,
+        "items": items,
+        "members": members,
+    }
     sent = {kind: file for kind, file in sent.items() if file is not None}
     if not sent:
         raise ApiError(
@@ -329,6 +347,16 @@ def start_job(request: HttpRequest, body: JobIn):
             "Aktarmadan önce aynı dosyalarla, aynı yıl için başarılı bir deneme "
             "çalıştırması gerekir.",
         )
+    if _needs_code(body):
+        if not body.code.strip():
+            raise ApiError(
+                HTTPStatus.UNPROCESSABLE_ENTITY,
+                "code_required",
+                "Üyelikleri Geçerli Sürüm'e aktarmak için doğrulayıcı uygulamanın "
+                "kodunu girin.",
+            )
+        # Last of the checks: it spends the code.
+        require_code(request.auth, body.code)
     job = enqueue(run_tariff_job)
     tariff = TariffJob.objects.create(
         job=job,
@@ -339,6 +367,12 @@ def start_job(request: HttpRequest, body: JobIn):
         actor_id=request.auth.pk,
     )
     return Status(HTTPStatus.CREATED, _job_fields(tariff))
+
+
+def _needs_code(body: JobIn) -> bool:
+    if body.kind != TariffJob.Kind.MEMBERS or body.dry_run:
+        return False
+    return Edition.objects.filter(year=body.year, is_current=True).exists()
 
 
 @router.post(
