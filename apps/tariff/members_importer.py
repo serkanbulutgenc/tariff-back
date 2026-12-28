@@ -10,6 +10,7 @@ from django.db import transaction
 from .importer import TariffImportError
 from .items import is_writable
 from .items import mark_changed
+from .member_edits import apply_member_edits
 from .models import GENERAL_GROUP
 from .models import Country
 from .models import Edition
@@ -43,8 +44,9 @@ def import_members(path: Path, year: int, *, dry_run: bool) -> str:
 def replace_members(path: Path, year: int, codes: list, *, dry_run: bool) -> str:
     """Replace the edition's membership; ``codes`` are its Menşe Grubu.
 
-    Return what the person loading it reads. Any error rejects the file. The
-    caller has locked the edition and seen that it may be written.
+    Its hand edits stay on top of the file. Return what the person loading it
+    reads. Any error rejects the file. The caller has locked the edition and seen
+    that it may be written.
     """
     report = Report()
     edition = Edition.objects.get(year=year)
@@ -54,6 +56,7 @@ def replace_members(path: Path, year: int, codes: list, *, dry_run: bool) -> str
     members = _members(rows, edition, set(codes), report)
     if report.errors:
         raise TariffImportError(report)
+    members = apply_member_edits(edition, members, set(codes), report)
     counts = Counter(member.group_code for member in members)
     listed = sorted(set(codes) - {GENERAL_GROUP})
     for code in listed:
