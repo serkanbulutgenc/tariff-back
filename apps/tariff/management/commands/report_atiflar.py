@@ -13,11 +13,9 @@ from apps.yazi.models import Yazi
 
 # A Yönetici's own link to a Kod or a Bölüm.
 MANUAL_LINK = re.compile(r"\]\(/(?:tarife|bolum)/[^)\s]*\)")
-# A "don't link": an escaped dot between digits or before "Bölüm", or a digit or
-# letter written as a character reference inside a mention.
-TURNED_OFF = re.compile(
-    r"\d\\\.\d|[IVX\d]\\\.\s*(?:Bölüm|[Ff]as)|&#x?[0-9a-fA-F]+;",
-)
+# A "don't link": an escaped dot inside a dotted code, or a digit or letter written
+# as a character reference. Not "39\. fasılda", which the official notes write.
+TURNED_OFF = re.compile(r"\d\\\.\d|&#x?[0-9a-fA-F]+;")
 
 
 def _label(node) -> str:

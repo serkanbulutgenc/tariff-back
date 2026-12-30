@@ -136,6 +136,9 @@ def test_report_reads_a_draft_and_changes_nothing():
         "0101 pozisyonu, 0101.99 ve 99.99; [x](/tarife/0101) 01\\.01"
     )
     node.save(update_fields=["description_detail"])
+    official = Node.objects.get(code="10")
+    official.description_detail = "39\\. fasılda yer alırlar"
+    official.save(update_fields=["description_detail"])
     Yazi.objects.create(slug="deneme", title="Deneme", body="XXI. Bölüm")
 
     out = StringIO()
@@ -146,5 +149,6 @@ def test_report_reads_a_draft_and_changes_nothing():
     assert "Yazı deneme: XXI. Bölüm" in report
     assert "Açıklama 01: 0101.99 → 0101" in report
     assert "Açıklama 01: elle bağlantı, bağlantı kapatma" in report
+    assert "Açıklama 10: bağlantı" not in report
     node.refresh_from_db()
     assert node.description_by_hand is False
