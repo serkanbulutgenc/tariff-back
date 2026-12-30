@@ -116,6 +116,86 @@
         "title": "Ancestor",
         "type": "object"
       },
+      "AtifCode": {
+        "description": "Where the digits of one mention lead; ``code`` may differ from ``asked``.",
+        "properties": {
+          "asked": {
+            "title": "Asked",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parents": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Parents",
+            "type": "array"
+          }
+        },
+        "required": [
+          "asked",
+          "code",
+          "name",
+          "parents"
+        ],
+        "title": "AtifCode",
+        "type": "object"
+      },
+      "AtifList": {
+        "description": "A mention with no target is left out.",
+        "properties": {
+          "codes": {
+            "items": {
+              "$ref": "#/components/schemas/AtifCode"
+            },
+            "title": "Codes",
+            "type": "array"
+          },
+          "edition": {
+            "title": "Edition",
+            "type": "integer"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/AtifSection"
+            },
+            "title": "Sections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "edition",
+          "codes",
+          "sections"
+        ],
+        "title": "AtifList",
+        "type": "object"
+      },
+      "AtifSection": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "no": {
+            "title": "No",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "no",
+          "name"
+        ],
+        "title": "AtifSection",
+        "type": "object"
+      },
       "BtbList": {
         "properties": {
           "count": {
@@ -3329,6 +3409,59 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/atiflar/": {
+      "get": {
+        "description": "Where the mentions of a text lead in the Geçerli Sürüm.",
+        "operationId": "resolve_atiflar",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "codes",
+            "required": false,
+            "schema": {
+              "default": "",
+              "pattern": "^(\\d{1,12}(,\\d{1,12}){0,99})?$",
+              "title": "Codes",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sections",
+            "required": false,
+            "schema": {
+              "default": "",
+              "pattern": "^(\\d{1,2}(,\\d{1,2}){0,20})?$",
+              "title": "Sections",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtifList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Resolve Atiflar"
+      }
+    },
     "/api/v1/btb/kod/{code}/": {
       "get": {
         "description": "Visible BTBs citing exactly this code; empty for a code not in the Edition.",

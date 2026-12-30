@@ -10,6 +10,7 @@ from ninja import Router
 
 from config.errors import ApiError
 
+from . import atiflar
 from .calculator import calculate
 from .calculator import offered_rate
 from .calculator import parse_cif
@@ -23,6 +24,7 @@ from .queries import ancestors_of
 from .queries import children_of
 from .queries import decimal_text
 from .queries import rates_of
+from .schemas import AtifList
 from .schemas import Calculation
 from .schemas import CalculationIn
 from .schemas import CountryList
@@ -36,6 +38,11 @@ from .schemas import SectionList
 CACHE_CONTROL = "public, max-age=300"
 # Bounds the lookup: larger integers overflow the database column.
 MAX_SECTION_NO = 99
+# Mentions resolved by one request; the front end asks in chunks of this size.
+MAX_ATIF_CODES = 100
+# Comma-joined: that many Kods of 12 digits, or all the Bölüm numbers.
+ATIF_CODES = rf"^(\d{{1,12}}(,\d{{1,12}}){{0,{MAX_ATIF_CODES - 1}}})?$"
+ATIF_SECTIONS = r"^(\d{1,2}(,\d{1,2}){0,20})?$"
 # The largest page of the node index: one sitemap file of the front end.
 INDEX_PAGE_SIZE = 5000
 # Far more pages than there are nodes; keeps the offset within the database's range.
@@ -116,6 +123,37 @@ def get_section(request: HttpRequest, response: HttpResponse, no: int):
         "name": section.name,
         "description": section.description_detail or None,
         "children": children_of(section),
+    }
+
+
+@router.get(
+    "atiflar/",
+    response={HTTPStatus.OK: AtifList, HTTPStatus.SERVICE_UNAVAILABLE: ErrorOut},
+    operation_id="resolve_atiflar",
+)
+def resolve_atiflar(
+    request: HttpRequest,
+    response: HttpResponse,
+    codes: str = Query("", pattern=ATIF_CODES),
+    sections: str = Query("", pattern=ATIF_SECTIONS),
+):
+    """Where the mentions of a text lead in the Geçerli Sürüm."""
+    edition = current_edition()
+    cached = _not_modified(request, response, edition)
+    if cached:
+        return cached
+    asked = list(dict.fromkeys(filter(None, codes.split(","))))
+    numbers = sorted({int(no) for no in filter(None, sections.split(","))})
+    targets = atiflar.resolve_codes(edition, asked)
+    names = atiflar.resolve_sections(edition, numbers)
+    return {
+        "edition": edition.year,
+        "codes": [
+            {"asked": code, **targets[code]._asdict()}
+            for code in asked
+            if code in targets
+        ],
+        "sections": [{"no": no, "name": names[no]} for no in numbers if no in names],
     }
 
 
