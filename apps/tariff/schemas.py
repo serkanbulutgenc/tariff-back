@@ -126,6 +126,29 @@ class NodeDetail(Schema):
     has_membership: bool | None = None
 
 
+class AtifCode(Schema):
+    """Where the digits of one mention lead; ``code`` may differ from ``asked``."""
+
+    asked: str
+    code: str
+    name: str
+    # From the Fasıl down to the parent.
+    parents: list[str]
+
+
+class AtifSection(Schema):
+    no: int
+    name: str
+
+
+class AtifList(Schema):
+    """A mention with no target is left out."""
+
+    edition: int
+    codes: list[AtifCode]
+    sections: list[AtifSection]
+
+
 class CalculationIn(Schema):
     """Amounts and percentages are decimal text, with a point."""
 
