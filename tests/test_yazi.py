@@ -1,6 +1,7 @@
 """Yazılar in the panel (tariff-infra#98)."""
 
 from http import HTTPStatus
+from urllib.parse import urlencode
 
 import pytest
 from django.core.cache import cache
@@ -241,3 +242,104 @@ def test_list_is_paged_last_saved_first(call):
     assert first["count"] == 21
     assert [y["id"] for y in first["results"]] == ids[:0:-1]
     assert [y["id"] for y in second["results"]] == ids[:1]
+
+
+def titles(call, query):
+    return [y["title"] for y in ok(call("get", f"?{query}"))["results"]]
+
+
+@pytest.mark.parametrize("size", [10, 20, 50])
+def test_list_page_size(call, size):
+    for n in range(11):
+        create(call, f"Yazı {n}")
+
+    page = ok(call("get", f"?page_size={size}"))
+
+    assert page["page_size"] == size
+    assert len(page["results"]) == min(size, 11)
+    assert page["count"] == 11
+
+
+@pytest.mark.parametrize(
+    "query",
+    ["page_size=1000", "status=x", "sort=body", "order=up", f"q={'a' * 201}"],
+)
+def test_list_refuses_unknown_values(call, query):
+    ok(call("get", f"?{query}"), HTTPStatus.UNPROCESSABLE_ENTITY)
+
+
+def test_list_by_status(call, published_edition):
+    create(call, "Hiç")
+    taken_down = create(call, "İndirilen")
+    ok(publish(call, taken_down))
+    ok(call("post", f"{taken_down['id']}/unpublish/"))
+    ok(publish(call, create(call, "Yayında")))
+
+    fields = {
+        "title": "Başlık değişti",
+        "summary": "özet",
+        "body": "metin",
+        "cover_image": COVER,
+        "source_url": "https://example.com/",
+        "codes": [HORSE],
+    }
+    for name, value in fields.items():
+        yazi = create(call, name)
+        ok(publish(call, yazi))
+        ok(save(call, yazi, **{name: value}))
+
+    changed = set(fields) - {"title"} | {"Başlık değişti"}
+    assert set(titles(call, "status=changed")) == changed
+    assert set(titles(call, "status=published")) == changed | {"Yayında"}
+    assert set(titles(call, "status=unpublished")) == {"Hiç", "İndirilen"}
+
+
+@pytest.mark.parametrize(
+    ("q", "found"),
+    [
+        ("istanbul", ["İSTANBUL Kararı"]),
+        ("İSTANBUL", ["İSTANBUL Kararı"]),
+        ("ışık", ["Işık %50"]),
+        ("IŞIK", ["Işık %50"]),
+        ("kARARI", ["İSTANBUL Kararı"]),
+        ("%", ["Işık %50"]),
+        ("_", []),
+        ("\x00", ["Işık %50", "İSTANBUL Kararı"]),
+    ],
+)
+def test_list_by_title(call, q, found):
+    create(call, "İSTANBUL Kararı")
+    create(call, "Işık %50")
+
+    page = ok(call("get", f"?{urlencode({'q': q})}"))
+
+    assert [y["title"] for y in page["results"]] == found
+    assert page["count"] == len(found)
+
+
+def test_list_filters_combine(call):
+    create(call, "Elle tebliğ")
+    Yazi.objects.create(title="Gazete tebliğ", slug="g", gazette_date="2030-01-02")
+
+    assert titles(call, "q=tebli%C4%9F&source=gazette") == ["Gazete tebliğ"]
+    assert titles(call, "q=tebli%C4%9F&source=own") == ["Elle tebliğ"]
+
+
+def test_list_sorts_titles_in_turkish_order(call):
+    for title in ["Zeytin", "Çay", "Dana", "Cam"]:
+        create(call, title)
+
+    assert titles(call, "sort=title&order=asc") == ["Cam", "Çay", "Dana", "Zeytin"]
+    assert titles(call, "sort=title&order=desc") == ["Zeytin", "Dana", "Çay", "Cam"]
+
+
+@pytest.mark.parametrize(
+    ("order", "found"),
+    [("asc", ["eski", "yeni", "tarihsiz"]), ("desc", ["yeni", "eski", "tarihsiz"])],
+)
+def test_list_sorts_by_date_with_the_undated_last(call, order, found):
+    days = {"yeni": "2030-02-01", "tarihsiz": None, "eski": "2030-01-01"}
+    for title, day in days.items():
+        Yazi.objects.create(title=title, slug=title, gazette_date=day)
+
+    assert titles(call, f"sort=gazette_date&order={order}") == found

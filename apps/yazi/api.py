@@ -1,10 +1,16 @@
 """Yazılar in the panel. apps.yonetim.middleware decides who reaches these."""
 
 from http import HTTPStatus
-from typing import Literal
 
 from django.db import IntegrityError
 from django.db import transaction
+from django.db.models import F
+from django.db.models import Func
+from django.db.models import Q
+from django.db.models import QuerySet
+from django.db.models import Value
+from django.db.models.functions import Collate
+from django.db.models.functions import Lower
 from django.http import HttpRequest
 from django.utils import timezone
 from ninja import Path
@@ -24,6 +30,7 @@ from .models import PublishedYazi
 from .models import Yazi
 from .schemas import YaziCreateIn
 from .schemas import YaziIn
+from .schemas import YaziListIn
 from .schemas import YaziOut
 from .schemas import YaziPage
 from .slugs import ascii_slug
@@ -32,7 +39,10 @@ from .slugs import free_slug
 from .slugs import is_taken
 
 PAGE_SIZE = 20
-MAX_PAGE = 100_000
+# The title search takes İ, I and ı for i, on both sides. Turkish capitals are
+# listed too: what lower() does to them depends on the database's collation.
+FOLD_FROM = "İIıÇĞÖŞÜ"
+FOLD_TO = "iiiçğöşü"
 # Larger integers overflow the database column.
 MAX_ID = 2**62
 
@@ -167,29 +177,58 @@ def _write(yazi: Yazi) -> None:
         raise _slug_taken() from None
 
 
+def _changed() -> Q:
+    """What _differs says, as a filter on published Yazılar."""
+    same = Q()
+    for name in CONTENT_FIELDS:
+        same &= Q(**{name: F(f"published__{name}")})
+    return Q(published__isnull=False) & ~same
+
+
+def _titled(yazilar: QuerySet[Yazi], text: str) -> QuerySet[Yazi]:
+    folded = Lower(
+        Func(F("title"), Value(FOLD_FROM), Value(FOLD_TO), function="TRANSLATE"),
+    )
+    wanted = text.translate(str.maketrans(FOLD_FROM, FOLD_TO)).lower()
+    return yazilar.alias(folded=folded).filter(folded__contains=wanted)
+
+
 @router.get("", response={HTTPStatus.OK: YaziPage}, operation_id="list_yazilar")
-def list_yazilar(
-    request: HttpRequest,
-    page: int = Query(1, ge=1, le=MAX_PAGE),
-    source: Literal["gazette", "own"] | None = Query(None),
-):
-    """Last saved first. A page past the end is empty.
+def list_yazilar(request: HttpRequest, asked: Query[YaziListIn]):
+    """Last saved first unless sorted otherwise. A page past the end is empty.
 
     source=gazette: only the suggestions fetched from the Resmî Gazete;
     source=own: all the others.
+    status=published includes those with changes; status=changed is only those.
+    q: part of the title, ignoring case. Yazılar without the sorted date are last.
     """
-    start = (page - 1) * PAGE_SIZE
+    start = (asked.page - 1) * asked.page_size
     yazilar = Yazi.objects.all()
-    if source == "gazette":
+    if asked.source == "gazette":
         yazilar = yazilar.filter(gazette_date__isnull=False)
-    elif source == "own":
+    elif asked.source == "own":
         yazilar = yazilar.filter(gazette_date__isnull=True)
-    rows = yazilar.select_related("published")[start : start + PAGE_SIZE]
+    if asked.status == "published":
+        yazilar = yazilar.filter(published__isnull=False)
+    elif asked.status == "unpublished":
+        yazilar = yazilar.filter(published__isnull=True)
+    elif asked.status == "changed":
+        yazilar = yazilar.filter(_changed())
+    if text := asked.q.replace("\x00", "").strip():
+        yazilar = _titled(yazilar, text)
+    key = Collate(F("title"), "tr-x-icu") if asked.sort == "title" else F(asked.sort)
+    ordered = (
+        key.asc(nulls_last=True) if asked.order == "asc" else key.desc(nulls_last=True)
+    )
+    rows = yazilar.select_related("published").order_by(ordered, "-id")
     return {
         "count": yazilar.count(),
-        "page": page,
-        "page_size": PAGE_SIZE,
-        "results": [_summary(y, getattr(y, "published", None)) for y in rows],
+        "page": asked.page,
+        "page_size": asked.page_size,
+        "results": [
+            _summary(y, getattr(y, "published", None))
+            for y in rows[start : start + asked.page_size]
+        ],
     }
 
 

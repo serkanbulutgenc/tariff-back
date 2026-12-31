@@ -3,7 +3,9 @@ import re
 # ninja reads these annotations at runtime.
 from datetime import date  # noqa: TC003
 from datetime import datetime  # noqa: TC003
+from enum import IntEnum
 from typing import Annotated
+from typing import Literal
 
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
@@ -15,6 +17,8 @@ from pydantic import StringConstraints
 from apps.dosya.files import IMAGE_NAME_PATTERN
 
 MAX_CODES = 100
+MAX_PAGE = 100_000
+MAX_QUERY = 200
 _WEB_URL = URLValidator(schemes=["http", "https"])
 _MEDIA_PATH = re.compile(rf"/media/{IMAGE_NAME_PATTERN}")
 
@@ -60,6 +64,32 @@ Title = _text(200, min_length=1)
 
 class YaziCreateIn(Schema):
     title: Title
+
+
+class PageSize(IntEnum):
+    """An enum: a Literal of numbers would refuse the query string's text."""
+
+    TEN = 10
+    TWENTY = 20
+    FIFTY = 50
+
+
+class YaziListIn(Schema):
+    """Which page of the panel's list, what is on it, and in which order."""
+
+    page: int = Field(1, ge=1, le=MAX_PAGE)
+    page_size: PageSize = PageSize.TWENTY
+    source: Literal["gazette", "own"] | None = None
+    status: Literal["published", "unpublished", "changed"] | None = None
+    q: str = Field("", max_length=MAX_QUERY)
+    sort: Literal[
+        "saved_at",
+        "title",
+        "gazette_date",
+        "published_at",
+        "updated_at",
+    ] = "saved_at"
+    order: Literal["asc", "desc"] = "desc"
 
 
 class YaziIn(Schema):

@@ -1811,6 +1811,16 @@
         "title": "Overview",
         "type": "object"
       },
+      "PageSize": {
+        "description": "An enum: a Literal of numbers would refuse the query string's text.",
+        "enum": [
+          10,
+          20,
+          50
+        ],
+        "title": "PageSize",
+        "type": "integer"
+      },
       "PasswordIn": {
         "properties": {
           "password": {
@@ -3163,6 +3173,93 @@
           "title"
         ],
         "title": "YaziIn",
+        "type": "object"
+      },
+      "YaziListIn": {
+        "description": "Which page of the panel's list, what is on it, and in which order.",
+        "properties": {
+          "order": {
+            "default": "desc",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "title": "Order",
+            "type": "string"
+          },
+          "page": {
+            "default": 1,
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "allOf": [
+              {
+                "description": "An enum: a Literal of numbers would refuse the query string's text.",
+                "enum": [
+                  10,
+                  20,
+                  50
+                ],
+                "title": "PageSize",
+                "type": "integer"
+              }
+            ],
+            "default": 20
+          },
+          "q": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Q",
+            "type": "string"
+          },
+          "sort": {
+            "default": "saved_at",
+            "enum": [
+              "saved_at",
+              "title",
+              "gazette_date",
+              "published_at",
+              "updated_at"
+            ],
+            "title": "Sort",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "gazette",
+                  "own"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "published",
+                  "unpublished",
+                  "changed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "title": "YaziListIn",
         "type": "object"
       },
       "YaziOut": {
@@ -7297,7 +7394,7 @@
     },
     "/api/v1/yonetim/yazilar/": {
       "get": {
-        "description": "Last saved first. A page past the end is empty.\n\nsource=gazette: only the suggestions fetched from the Resmî Gazete;\nsource=own: all the others.",
+        "description": "Last saved first unless sorted otherwise. A page past the end is empty.\n\nsource=gazette: only the suggestions fetched from the Resmî Gazete;\nsource=own: all the others.\nstatus=published includes those with changes; status=changed is only those.\nq: part of the title, ignoring case. Yazılar without the sorted date are last.",
         "operationId": "list_yazilar",
         "parameters": [
           {
@@ -7310,6 +7407,26 @@
               "minimum": 1,
               "title": "Page",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "allOf": [
+                {
+                  "description": "An enum: a Literal of numbers would refuse the query string's text.",
+                  "enum": [
+                    10,
+                    20,
+                    50
+                  ],
+                  "title": "PageSize",
+                  "type": "integer"
+                }
+              ],
+              "default": 20
             }
           },
           {
@@ -7330,6 +7447,69 @@
                 }
               ],
               "title": "Source"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "published",
+                    "unpublished",
+                    "changed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "saved_at",
+              "enum": [
+                "saved_at",
+                "title",
+                "gazette_date",
+                "published_at",
+                "updated_at"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "title": "Order",
+              "type": "string"
             }
           }
         ],
